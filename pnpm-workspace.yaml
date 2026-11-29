@@ -8,3 +8,9 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# next@15.5.x pins postcss 8.4.31, which carries the PostCSS advisories fixed in
+# 8.5.10 and 8.5.23. Resolve Next.js's own postcss to the 8.5.32 build already
+# used by the rest of the workspace instead of moving Next.js off 15.
+overrides:
+  next>postcss: 8.5.32
