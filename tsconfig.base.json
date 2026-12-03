@@ -2,6 +2,9 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // TypeScript 6 no longer auto-includes `@types` packages, so the Node globals
+    // (`process`, `Buffer`, `node:*`) the workspace relies on must be listed.
+    "types": ["node"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "preserve",
