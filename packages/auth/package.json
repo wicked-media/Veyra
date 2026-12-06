@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@veyra/contracts": "workspace:*",
-    "jose": "6.2.18"
+    "jose": "6.2.19"
   },
   "devDependencies": {
     "typescript": "6.0.3"
