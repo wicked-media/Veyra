@@ -91,15 +91,29 @@ Matter visibility combines:
 
 Walls are a deny-list that applies to reads and writes, including owners and administrators.
 Restricted matters require explicit team membership — no role bypass. A denied matter returns
-`404 NOT_FOUND` so its existence is not disclosed.
+`404 NOT_FOUND` so its existence is not disclosed. Client open-matter counts are grouped separately from visible
+matters.
 
 Audit, tasks, dashboard activity, search, documents, calendar and AI retrieval all reuse the same
-visibility conditions. A new matter-scoped feature must not invent a different query.
+visibility condition. Straight matter queries use `visibleMatterCondition(actor)` directly on the
+`matters` row. Matter-derived tables use `visibleMatterIdCondition(actor, matterIdColumn)`, which
+applies the same rule through one subquery. A new matter-scoped feature must not invent a different
+query.
+
+Connected-record lookups live in `packages/core/src/connected-records.ts`. That module owns the
+matter and client workspace loaders and the shared record-activity query. Matter lookups still
+start with `requireMatterAccess`; connected queries then run in parallel and stay tenant-scoped.
 
 Documents add signature/MIME validation, immutable versions, private storage and an audited
 download path. Deadline records are separate from ordinary events and remain `unverified` until a
 human explicitly verifies them. AI retrieval filters by the same wall-aware condition before any
 chunk reaches a provider, and citations are checked against the exact supplied chunk ids.
+
+All date formatting, "today" values, due labels and calendar month windows use the firm-timezone
+module (`packages/core/src/time.ts`). Each firm clock is built from its configured IANA time zone;
+calendar filters convert firm-local day boundaries to UTC instants, including 23 and 25 hour
+daylight-saving days. Date-only values such as deadlines stay calendar dates and do not shift
+between time zones.
 
 ## 6. Data and transactions
 
