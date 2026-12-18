@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Button, Field, Input } from "@veyra/ui";
 import { signInAction } from "@/lib/actions/auth";
 import { emptyActionState } from "@/lib/action-state";
@@ -40,13 +41,18 @@ export function SignInForm() {
       {state.error ? (
         <div
           role="alert"
-          className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-2.5 text-xs leading-relaxed text-danger"
+          className="rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs leading-relaxed text-danger"
         >
           {state.error}
         </div>
       ) : null}
 
-      <Button type="submit" className="mt-2 w-full" disabled={pending}>
+      <Button
+        type="submit"
+        className="mt-2 w-full"
+        disabled={pending}
+        trailingIcon={<ArrowUpRight className="size-3.5" />}
+      >
         {pending ? "Signing you in…" : "Sign in"}
       </Button>
 

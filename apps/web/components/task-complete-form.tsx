@@ -16,7 +16,7 @@ export function TaskCompleteForm({
       <input type="hidden" name="taskId" value={taskId} />
       <input type="hidden" name="status" value={isDone ? "todo" : "done"} />
       <input type="hidden" name="redirectTo" value={redirectTo} />
-      <Button type="submit" variant={isDone ? "ghost" : "subtle"} size="sm">
+      <Button type="submit" variant={isDone ? "ghost" : "subtle"} size="sm" className="whitespace-nowrap">
         {isDone ? "Reopen" : "Mark done"}
       </Button>
     </form>

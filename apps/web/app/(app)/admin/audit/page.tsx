@@ -78,7 +78,7 @@ export default async function AuditPage({
               <thead>
                 <tr>
                   <th>When</th>
-                  <th>Actor</th>
+                  <th className="hidden sm:table-cell">Actor</th>
                   <th>Event</th>
                   <th className="hidden md:table-cell">Entity</th>
                   <th className="hidden lg:table-cell">Context</th>
@@ -90,15 +90,19 @@ export default async function AuditPage({
                     <td className="whitespace-nowrap text-[11px] text-muted">
                       {formatDateTime(event.createdAt)}
                     </td>
-                    <td className="whitespace-nowrap text-[11.5px] text-ink">{event.actorName ?? "System"}</td>
-                    <td>
-                      <p className="text-[12px] font-medium text-ink">{humaniseAction(event.action)}</p>
-                      <p className="font-mono text-[9.5px] text-faint">{event.action}</p>
+                    <td className="hidden whitespace-nowrap text-[11.5px] text-ink sm:table-cell">
+                      {event.actorName ?? "System"}
+                    </td>
+                    <td className="w-full max-w-0">
+                      <p className="break-words text-[12px] font-medium text-ink">
+                        {humaniseAction(event.action)}
+                      </p>
+                      <p className="break-words font-mono text-[9.5px] text-faint">{event.action}</p>
                     </td>
                     <td className="hidden md:table-cell">
                       <Badge tone="neutral">{event.entityType}</Badge>
                     </td>
-                    <td className="hidden max-w-64 lg:table-cell">
+                    <td className="hidden max-w-64 whitespace-nowrap lg:table-cell">
                       {event.matterId ? (
                         <Link
                           href={`/matters/${event.matterId}?tab=activity`}
@@ -109,7 +113,7 @@ export default async function AuditPage({
                       ) : null}
                       {Object.keys(event.metadata).length > 0 ? (
                         <details className="mt-1 text-[10.5px] text-muted">
-                          <summary className="cursor-pointer text-faint hover:text-ink">Details</summary>
+                          <summary className="inline-flex cursor-pointer list-none items-center rounded-full px-2 py-0.5 text-faint transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink/[0.05] hover:text-ink">Details</summary>
                           <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-canvas px-2 py-1.5 font-mono text-[9.5px]">
                             {JSON.stringify(event.metadata, null, 2)}
                           </pre>

@@ -124,7 +124,7 @@ export function MatterForm({ clients, members, defaultResponsibleUserId }: Matte
         </Button>
         <Link
           href="/matters"
-          className="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-canvas hover:text-ink"
+          className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-muted transition-[background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink/[0.05] hover:text-ink"
         >
           Cancel
         </Link>

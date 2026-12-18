@@ -79,16 +79,24 @@ export default async function AdminPage() {
             <Link
               key={entry.href}
               href={entry.href}
-              className="group rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-teal-500/40"
+              className="group block transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
             >
-              <div className="flex items-start justify-between">
-                <span className="grid size-9 place-items-center rounded-lg bg-canvas text-teal-600">
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <ArrowUpRight className="size-4 text-faint transition-colors group-hover:text-teal-600" aria-hidden />
-              </div>
-              <p className="mt-4 text-[13px] font-semibold text-ink">{entry.title}</p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{entry.detail}</p>
+              <Card className="relative overflow-hidden p-5">
+                <div
+                  className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-[radial-gradient(circle_at_center,rgba(67,201,174,0.16),transparent_68%)] opacity-0 transition-opacity duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:opacity-100"
+                  aria-hidden="true"
+                />
+                <div className="relative flex items-start justify-between">
+                  <span className="grid size-10 place-items-center rounded-2xl bg-teal-500/10 text-teal-600 ring-1 ring-teal-500/15 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-rotate-6 group-hover:scale-110">
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="grid size-7 place-items-center rounded-full bg-ink/[0.05] text-faint transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-px group-hover:translate-x-0.5 group-hover:scale-110 group-hover:text-teal-600">
+                    <ArrowUpRight className="size-3.5" aria-hidden />
+                  </span>
+                </div>
+                <p className="relative mt-4 text-[13px] font-semibold text-ink">{entry.title}</p>
+                <p className="relative mt-1 text-[11.5px] leading-relaxed text-muted">{entry.detail}</p>
+              </Card>
             </Link>
           );
         })}

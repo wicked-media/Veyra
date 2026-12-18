@@ -46,63 +46,69 @@ export function DocumentList({
         </span>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <table className="table-shell">
-            <thead>
-              <tr>
-                <th>Document</th>
-                {showMatter ? <th>Matter</th> : null}
-                <th>Category</th>
-                <th>Version</th>
-                <th>Scan</th>
-                <th className="hidden lg:table-cell">Updated</th>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {documents.map((document) => (
-                <tr key={document.id}>
-                  <td className="min-w-[220px]">
-                    <p className="font-medium text-ink">{document.title}</p>
-                    <p className="mt-0.5 text-[11px] text-faint">
-                      {document.filename} ·{" "}
-                      {document.sizeBytes < 1024
-                        ? `${document.sizeBytes} B`
-                        : `${(document.sizeBytes / 1024).toFixed(1)} KB`}
-                    </p>
-                  </td>
+        <table className="table-shell">
+          <thead>
+            <tr>
+              <th>Document</th>
+              {showMatter ? <th className="hidden xl:table-cell">Matter</th> : null}
+              <th className="hidden 2xl:table-cell">Category</th>
+              <th className="hidden xl:table-cell">Version</th>
+              <th className="hidden md:table-cell">Scan</th>
+              <th className="hidden 2xl:table-cell">Updated</th>
+              <th className="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {documents.map((document) => (
+              <tr key={document.id}>
+                <td className="w-full max-w-0">
+                  <p className="break-words font-medium text-ink">{document.title}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-faint">
+                    {document.filename} ·{" "}
+                    {document.sizeBytes < 1024
+                      ? `${document.sizeBytes} B`
+                      : `${(document.sizeBytes / 1024).toFixed(1)} KB`}
+                  </p>
                   {showMatter ? (
-                    <td className="min-w-[180px]">
-                      <Link
-                        href={`/matters/${document.matterId}?tab=documents`}
-                        className="text-teal-600 hover:text-teal-500"
-                      >
-                        {document.matterNumber}
-                      </Link>
-                      <p className="max-w-[220px] truncate text-[11px] text-faint">
-                        {document.matterTitle}
-                      </p>
-                    </td>
+                    <p className="mt-0.5 truncate text-[11px] text-teal-600 xl:hidden">
+                      {document.matterNumber} · {document.matterTitle}
+                    </p>
                   ) : null}
-                  <td className="text-muted">{DOCUMENT_CATEGORY_LABELS[document.category]}</td>
-                  <td>
-                    <span className="font-mono text-xs text-ink">v{document.latestVersion}</span>
-                    <span className="ml-1 text-[10px] text-faint">
-                      · {document.versionCount} version{document.versionCount === 1 ? "" : "s"}
-                    </span>
+                </td>
+                {showMatter ? (
+                  <td className="hidden max-w-48 xl:table-cell">
+                    <Link
+                      href={`/matters/${document.matterId}?tab=documents`}
+                      className="block truncate text-teal-600 hover:text-teal-500"
+                    >
+                      {document.matterNumber}
+                    </Link>
+                    <p className="truncate text-[11px] text-faint">{document.matterTitle}</p>
                   </td>
-                  <td>
-                    <Badge tone={scanTone(document.scanStatus)} dot>
-                      {DOCUMENT_SCAN_STATUS_LABELS[document.scanStatus]}
-                    </Badge>
-                  </td>
-                  <td className="hidden text-muted lg:table-cell">{formatDate(document.updatedAt)}</td>
-                  <td>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
+                ) : null}
+                <td className="hidden text-muted 2xl:table-cell">
+                  {DOCUMENT_CATEGORY_LABELS[document.category]}
+                </td>
+                <td className="hidden xl:table-cell">
+                  <span className="font-mono text-xs text-ink">v{document.latestVersion}</span>
+                  <span className="ml-1 text-[10px] text-faint">
+                    · {document.versionCount} version{document.versionCount === 1 ? "" : "s"}
+                  </span>
+                </td>
+                <td className="hidden md:table-cell">
+                  <Badge tone={scanTone(document.scanStatus)} dot>
+                    {DOCUMENT_SCAN_STATUS_LABELS[document.scanStatus]}
+                  </Badge>
+                </td>
+                <td className="hidden whitespace-nowrap text-muted 2xl:table-cell">
+                  {formatDate(document.updatedAt)}
+                </td>
+                <td>
+                  <div className="flex flex-wrap items-center justify-end gap-2 max-sm:flex-col max-sm:items-end sm:flex-nowrap">
                       {document.scanStatus === "clean" ? (
                         <a
                           href={`/api/documents/${document.latestVersionId}/download`}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium text-ink hover:bg-canvas"
+                          className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-line/70 bg-surface px-3 text-[11.5px] font-medium text-ink transition-[transform,border-color,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_10px_20px_-16px_rgba(10,30,40,0.5)]"
                         >
                           <Download className="size-3.5" aria-hidden />
                           Download
@@ -112,10 +118,10 @@ export function DocumentList({
                       )}
                       {document.status === "active" ? (
                         <details className="relative">
-                          <summary className="cursor-pointer list-none rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted hover:bg-canvas hover:text-ink">
+                          <summary className="cursor-pointer list-none whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-medium text-muted transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-canvas hover:text-ink">
                             New version
                           </summary>
-                          <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-line bg-surface p-4 text-left shadow-xl">
+                          <div className="absolute right-0 z-20 mt-2 w-72 rounded-[1.5rem] border border-line/70 bg-surface p-4 text-left shadow-[0_28px_70px_-24px_rgba(5,25,35,0.45)] animate-[menu-in_420ms_cubic-bezier(0.32,0.72,0,1)_both]">
                             <DocumentUploadForm
                               matterId={document.matterId}
                               returnTo={returnTo}
@@ -136,20 +142,19 @@ export function DocumentList({
                           <input type="hidden" name="returnTo" value={returnTo} />
                           <button
                             type="submit"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted hover:bg-canvas hover:text-danger"
+                            className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[11px] font-medium text-muted transition-[background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-danger/10 hover:text-danger"
                           >
                             <Archive className="size-3.5" aria-hidden />
                             Archive
                           </button>
                         </form>
                       ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </CardContent>
     </Card>
   );
