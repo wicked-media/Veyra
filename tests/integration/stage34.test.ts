@@ -15,10 +15,11 @@ import {
   listDocuments,
   listMatterDocuments,
   LocalDocumentStorage,
+  resolveResearchCitations,
   uploadDocument,
   verifyDeadline
 } from "@veyra/core";
-import { tasks, type DatabaseHandle } from "@veyra/database";
+import { aiThreads, auditEvents, tasks, type DatabaseHandle } from "@veyra/database";
 import {
   addEthicalWall,
   createClientFixture,
@@ -266,6 +267,48 @@ describe("documents and calendar", () => {
     );
     const taskRows = await handle.db.select().from(tasks).where(eq(tasks.id, approved.taskId));
     expect(taskRows[0]).toMatchObject({ matterId, title: expect.stringContaining("option term") });
+  });
+
+  it("withholds citations that do not match the supplied sources", () => {
+    const source = {
+      id: "D1",
+      documentId,
+      documentTitle: "Executed lease",
+      versionNumber: 1,
+      ordinal: 0,
+      content: "Synthetic lease text."
+    };
+    expect(() => resolveResearchCitations([source], ["D2"])).toThrow(/unknown citation/i);
+    expect(resolveResearchCitations([source], ["D1"])).toEqual([
+      {
+        id: "D1",
+        documentId,
+        documentTitle: "Executed lease",
+        versionNumber: 1,
+        ordinal: 0
+      }
+    ]);
+  });
+
+  it("refuses AI research through an ethical wall before writing a thread or audit event", async () => {
+    await expect(
+      askMatterQuestion(handle.db, outsider.actor, {
+        matterId,
+        question: "What does the lease say about the option term?"
+      })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    const threads = await handle.db
+      .select({ id: aiThreads.id })
+      .from(aiThreads)
+      .where(eq(aiThreads.createdBy, outsider.id));
+    expect(threads).toHaveLength(0);
+
+    const events = await handle.db
+      .select({ action: auditEvents.action })
+      .from(auditEvents)
+      .where(eq(auditEvents.actorUserId, outsider.id));
+    expect(events.map((event) => event.action)).not.toContain("ai.question_answered");
   });
 
   it("does not retrieve a document from a restricted matter", async () => {

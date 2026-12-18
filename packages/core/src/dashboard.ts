@@ -16,6 +16,7 @@ import { listMatters } from "./matters";
 import { visibleTaskCondition } from "./tasks";
 import type { Actor, DbExecutor } from "./types";
 import { notFound } from "./errors";
+import { isoDateInTimeZone } from "./time";
 
 export interface DashboardData {
   today: string;
@@ -36,19 +37,6 @@ export interface DashboardData {
   }[];
 }
 
-function todayInTimezone(timeZone: string): string {
-  try {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-}
-
 function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
@@ -65,7 +53,7 @@ export async function getDashboard(db: DbExecutor, actor: Actor): Promise<Dashbo
     .limit(1);
   const organisation = orgRows[0];
   if (!organisation) throw notFound("Firm not found");
-  const today = todayInTimezone(organisation.timezone);
+  const today = isoDateInTimeZone(new Date(), organisation.timezone);
 
   const canViewTasks = hasPermission(actor.role, "task:read");
   const visibleMatterIds = db

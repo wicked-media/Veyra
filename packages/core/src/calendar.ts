@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
 import type {
   CalendarEventType,
   DeadlineCategory,
@@ -6,17 +6,16 @@ import type {
   DeadlineVerification
 } from "@veyra/contracts";
 import type { VeyraDb } from "@veyra/database";
+import { calendarEvents, deadlines, matters, organisations, users } from "@veyra/database";
 import {
-  calendarEvents,
-  deadlines,
-  matterMembers,
-  matters,
-  matterWalls,
-  users
-} from "@veyra/database";
-import { assertPermission, requireActiveMember, requireMatterAccess } from "./access";
+  assertPermission,
+  requireActiveMember,
+  requireMatterAccess,
+  visibleMatterIdCondition
+} from "./access";
 import { recordAudit } from "./audit";
 import { notFound } from "./errors";
+import { firmClock, type FirmClock } from "./time";
 import type { Actor, DbExecutor } from "./types";
 
 export interface CalendarEventRow {
@@ -60,41 +59,6 @@ export interface CalendarData {
   to: string | null;
 }
 
-function visibleEventCondition(actor: Actor): SQL {
-  return sql`(
-    ${calendarEvents.matterId} is null
-    or exists (
-      select 1 from ${matters} m
-      where m.id = ${calendarEvents.matterId}
-        and m.organisation_id = ${actor.organisationId}
-        and (m.restricted = false or exists (
-          select 1 from ${matterMembers} mm
-          where mm.matter_id = m.id and mm.user_id = ${actor.userId}
-        ))
-        and not exists (
-          select 1 from ${matterWalls} mw
-          where mw.matter_id = m.id and mw.user_id = ${actor.userId}
-        )
-    )
-  )`;
-}
-
-function visibleDeadlineCondition(actor: Actor): SQL {
-  return sql`exists (
-    select 1 from ${matters} m
-    where m.id = ${deadlines.matterId}
-      and m.organisation_id = ${actor.organisationId}
-      and (m.restricted = false or exists (
-        select 1 from ${matterMembers} mm
-        where mm.matter_id = m.id and mm.user_id = ${actor.userId}
-      ))
-      and not exists (
-        select 1 from ${matterWalls} mw
-        where mw.matter_id = m.id and mw.user_id = ${actor.userId}
-      )
-  )`;
-}
-
 export interface CalendarFilters {
   from?: string;
   to?: string;
@@ -113,24 +77,36 @@ export async function listCalendar(
     await requireMatterAccess(db, actor, filters.matterId, "calendar:read");
   }
 
+  let clock: FirmClock | null = null;
+  if (filters.from || filters.to) {
+    const organisationRows = await db
+      .select({ timezone: organisations.timezone })
+      .from(organisations)
+      .where(eq(organisations.id, actor.organisationId))
+      .limit(1);
+    const organisation = organisationRows[0];
+    if (!organisation) throw notFound("Firm not found");
+    clock = firmClock(organisation.timezone);
+  }
+
   const eventConditions = [
     eq(calendarEvents.organisationId, actor.organisationId),
-    visibleEventCondition(actor)
+    sql`(${calendarEvents.matterId} is null or ${visibleMatterIdCondition(actor, calendarEvents.matterId)})`
   ];
   const deadlineConditions = [
     eq(deadlines.organisationId, actor.organisationId),
-    visibleDeadlineCondition(actor)
+    visibleMatterIdCondition(actor, deadlines.matterId)
   ];
   if (filters.matterId) {
     eventConditions.push(eq(calendarEvents.matterId, filters.matterId));
     deadlineConditions.push(eq(deadlines.matterId, filters.matterId));
   }
   if (filters.from) {
-    eventConditions.push(gte(calendarEvents.startsAt, new Date(`${filters.from}T00:00:00.000Z`)));
+    if (clock) eventConditions.push(gte(calendarEvents.startsAt, clock.startOfDayUtc(filters.from)));
     deadlineConditions.push(gte(deadlines.dueOn, filters.from));
   }
   if (filters.to) {
-    eventConditions.push(lte(calendarEvents.startsAt, new Date(`${filters.to}T23:59:59.999Z`)));
+    if (clock) eventConditions.push(lte(calendarEvents.startsAt, clock.endOfDayUtc(filters.to)));
     deadlineConditions.push(lte(deadlines.dueOn, filters.to));
   }
 

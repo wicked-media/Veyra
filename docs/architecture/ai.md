@@ -30,17 +30,24 @@ Defined in `packages/ai/src/index.ts`, each with `humanApprovalRequired: true`:
 - matter summary, document Q&A, chronology drafting, draft correspondence, document comparison,
   suggested time entries (review before posting), legal research assistance.
 
-Every capability requires human approval. `assertAiExecutionAllowed` refuses unless the caller has
-verified matter access, a matter id, `ai:use` plus `matter:read`, and a recorded purpose. It also
-refuses when the resolved configuration is disabled. The local extractive provider can only quote
-retrieved passages; the OpenAI provider returns structured JSON whose citations are validated
-against the exact source ids supplied to it.
+Every capability requires human approval. `assertAiExecutionAllowed` refuses unless the caller
+passes the matter row returned by the visibility gate (`requireMatterAccess`) and that row matches
+the actor's organisation, with `ai:use` plus `matter:read`, and a recorded purpose. It no longer
+accepts a caller-supplied boolean as proof of access. It also refuses when the resolved
+configuration is disabled. The local extractive provider can only quote retrieved passages; the
+OpenAI provider returns structured JSON whose citations are validated against the exact source ids
+supplied to it.
+
+The research pipeline lives in `packages/core/src/ai-research.ts`: it resolves matter access through
+`requireMatterAccess`, checks policy with that proof, retrieves wall-scoped chunks, validates
+citations against the supplied sources, persists the answer and writes the audit event in one
+transaction.
 
 ## 3. Implemented pipeline
 
 ```
 authorised request (actor, matter, capability, purpose)
-  → policy check (matter access, permission, usage limit, provider/model)
+  → policy check (matter row from visibility gate, permission, usage limit, provider/model)
   → retrieval query scoped by organisation + matter + visible matter condition
   → rank up to six matching chunks from clean, active document versions
   → prompt assembled with untrusted-content delimiters and citation ids
