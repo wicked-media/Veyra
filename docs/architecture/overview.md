@@ -91,29 +91,15 @@ Matter visibility combines:
 
 Walls are a deny-list that applies to reads and writes, including owners and administrators.
 Restricted matters require explicit team membership — no role bypass. A denied matter returns
-`404 NOT_FOUND` so its existence is not disclosed. Client open-matter counts are grouped separately from visible
-matters.
+`404 NOT_FOUND` so its existence is not disclosed.
 
 Audit, tasks, dashboard activity, search, documents, calendar and AI retrieval all reuse the same
-visibility condition. Straight matter queries use `visibleMatterCondition(actor)` directly on the
-`matters` row. Matter-derived tables use `visibleMatterIdCondition(actor, matterIdColumn)`, which
-applies the same rule through one subquery. A new matter-scoped feature must not invent a different
-query.
-
-Connected-record lookups live in `packages/core/src/connected-records.ts`. That module owns the
-matter and client workspace loaders and the shared record-activity query. Matter lookups still
-start with `requireMatterAccess`; connected queries then run in parallel and stay tenant-scoped.
+visibility conditions. A new matter-scoped feature must not invent a different query.
 
 Documents add signature/MIME validation, immutable versions, private storage and an audited
 download path. Deadline records are separate from ordinary events and remain `unverified` until a
 human explicitly verifies them. AI retrieval filters by the same wall-aware condition before any
 chunk reaches a provider, and citations are checked against the exact supplied chunk ids.
-
-All date formatting, "today" values, due labels and calendar month windows use the firm-timezone
-module (`packages/core/src/time.ts`). Each firm clock is built from its configured IANA time zone;
-calendar filters convert firm-local day boundaries to UTC instants, including 23 and 25 hour
-daylight-saving days. Date-only values such as deadlines stay calendar dates and do not shift
-between time zones.
 
 ## 6. Data and transactions
 
@@ -148,6 +134,12 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
   `apps/web/proxy.ts` on the Node.js runtime; it redirects unauthenticated requests to `/sign-in`
   and forwards the current pathname as `x-veyra-pathname`. PGlite and `pg` stay external to the
   server bundle through `serverExternalPackages`.
+- The matter workspace owns its tab permissions and chapter loading in
+  `apps/web/lib/matter-workspace.ts`. The co-located `matter-workspace.tsx` view is the shell for
+  the header, tabs and error banner; each tab renders one chapter module from
+  `apps/web/app/(app)/matters/[id]/chapters/`. The route only resolves the session and renders the
+  shell. Chapter data loads only for the active, permitted tab, and the calendar assignee list
+  depends on calendar permission, not task permission.
 - Server actions for form mutations; each action re-resolves the session and calls a domain service.
 - A compact component kit with semantic CSS variables and dark mode; no remote fonts.
 - Permission-aware navigation is convenience only; the server is authoritative.
