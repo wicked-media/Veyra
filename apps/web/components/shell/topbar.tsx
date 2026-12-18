@@ -103,13 +103,13 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenCommand}
-          className="group flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line/70 bg-canvas/50 px-3 text-left text-xs text-faint transition-[transform,border-color,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-line-strong hover:bg-surface hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] sm:max-w-sm"
+          className="group flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line/70 bg-canvas/50 px-3 text-left text-xs text-faint transition-[transform,border-color,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-line-strong hover:bg-surface hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] max-[359px]:justify-center sm:max-w-sm"
         >
           <Search
             className="size-3.5 shrink-0 text-faint transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-rotate-6 group-hover:scale-110 group-hover:text-teal-600"
             aria-hidden
           />
-          <span className="flex-1 truncate">
+          <span className="hidden min-[360px]:inline flex-1 truncate">
             Search matters, clients and navigation
           </span>
           <span className="hidden items-center gap-0.5 sm:flex" aria-hidden>

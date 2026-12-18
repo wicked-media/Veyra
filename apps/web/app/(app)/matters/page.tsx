@@ -130,8 +130,8 @@ export default async function MattersPage({
                 <tr>
                   <th>Matter</th>
                   <th className="hidden md:table-cell">Client</th>
-                  <th className="hidden lg:table-cell">Practice area</th>
-                  <th className="hidden lg:table-cell">Responsible</th>
+                  <th className="hidden xl:table-cell">Practice area</th>
+                  <th className="hidden 2xl:table-cell">Responsible</th>
                   <th>Status</th>
                   <th className="hidden sm:table-cell">Opened</th>
                 </tr>
@@ -139,7 +139,7 @@ export default async function MattersPage({
               <tbody>
                 {matters.map((matter) => (
                   <tr key={matter.id}>
-                    <td>
+                    <td className="w-full max-w-0">
                       <Link href={`/matters/${matter.id}`} className="group block min-w-0">
                         <span className="block font-mono text-[10px] uppercase tracking-wider text-faint">
                           {matter.matterNumber}
@@ -149,16 +149,16 @@ export default async function MattersPage({
                             </span>
                           ) : null}
                         </span>
-                        <span className="mt-0.5 block max-w-80 truncate text-[13px] font-medium text-ink group-hover:text-teal-600">
+                        <span className="mt-0.5 block truncate text-[13px] font-medium text-ink group-hover:text-teal-600">
                           {matter.title}
                         </span>
                       </Link>
                     </td>
                     <td className="hidden max-w-48 truncate text-muted md:table-cell">{matter.clientName}</td>
-                    <td className="hidden text-muted lg:table-cell">
+                    <td className="hidden text-muted xl:table-cell">
                       {PRACTICE_AREA_LABELS[matter.practiceArea]}
                     </td>
-                    <td className="hidden text-muted lg:table-cell">{matter.responsibleName}</td>
+                    <td className="hidden text-muted 2xl:table-cell">{matter.responsibleName}</td>
                     <td>
                       <MatterStatusBadge status={matter.status} />
                     </td>

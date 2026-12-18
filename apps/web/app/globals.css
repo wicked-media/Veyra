@@ -17,7 +17,6 @@
   --teal: #1e9b84;
   --teal-strong: #127664;
   --sidebar: #0a1a21;
-  --sidebar-raised: #112833;
   --sidebar-line: #223b44;
   --sidebar-ink: #f4f0e7;
   --sidebar-muted: #98aaae;
@@ -41,7 +40,6 @@
   --teal: #43c9ae;
   --teal-strong: #7ae3cd;
   --sidebar: #061015;
-  --sidebar-raised: #0c2029;
   --sidebar-line: #1b3038;
   --sidebar-ink: #f1f0e9;
   --sidebar-muted: #8b9ea3;
@@ -64,13 +62,8 @@
   --color-teal-400: #4ad3b7;
   --color-teal-500: var(--teal);
   --color-teal-600: var(--teal-strong);
-  --color-navy-700: #1d3e4f;
-  --color-navy-800: #142b38;
-  --color-navy-900: #0b1c25;
   --color-navy-950: #061218;
   --color-sidebar: var(--sidebar);
-  --color-sidebar-raised: var(--sidebar-raised);
-  --color-sidebar-line: var(--sidebar-line);
   --color-sidebar-ink: var(--sidebar-ink);
   --color-sidebar-muted: var(--sidebar-muted);
   --color-positive: var(--positive);
@@ -202,6 +195,11 @@
   h2,
   h3 {
     letter-spacing: -0.02em;
+  }
+
+  /* Grid items must be allowed to shrink so wide tables scroll inside their card. */
+  .grid > * {
+    min-width: 0;
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator {

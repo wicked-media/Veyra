@@ -75,77 +75,77 @@ export default async function DocumentsPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
-        <div className="space-y-4">
-          <form method="get" className="flex flex-wrap gap-2">
-            <div className="relative min-w-[220px] flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint"
-                aria-hidden
-              />
-              <Input
-                name="q"
-                defaultValue={search}
-                placeholder="Search titles and extracted text…"
-                aria-label="Search documents"
-                className="pl-9"
-              />
-            </div>
-            <Button type="submit" variant="secondary">
-              Search
-            </Button>
-            {search ? (
-              <LinkButton href="/documents" variant="ghost" size="md">
-                Clear
-              </LinkButton>
-            ) : null}
-          </form>
+      <div className="space-y-5">
+        <form method="get" className="flex flex-wrap gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint"
+              aria-hidden
+            />
+            <Input
+              name="q"
+              defaultValue={search}
+              placeholder="Search titles and extracted text…"
+              aria-label="Search documents"
+              className="pl-9"
+            />
+          </div>
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
+          {search ? (
+            <LinkButton href="/documents" variant="ghost" size="md">
+              Clear
+            </LinkButton>
+          ) : null}
+        </form>
 
-          <DocumentList
-            documents={documents}
-            canManage={canManage}
-            returnTo="/documents"
-            showMatter
-          />
-        </div>
+        <DocumentList
+          documents={documents}
+          canManage={canManage}
+          returnTo="/documents"
+          showMatter
+        />
 
-        {canUpload ? (
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle>Upload a document</CardTitle>
-              <FolderClosed className="size-4 text-teal-600" aria-hidden />
-            </CardHeader>
-            <CardContent>
-              {matters.length > 0 ? (
-                <DocumentUploadForm
-                  matterId={matters[0]?.id ?? ""}
-                  matters={matters.map((matter) => ({
-                    id: matter.id,
-                    matterNumber: matter.matterNumber,
-                    title: matter.title
-                  }))}
-                  returnTo="/documents"
-                />
-              ) : (
+        <div className="max-w-2xl">
+          {canUpload ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Upload a document</CardTitle>
+                <FolderClosed className="size-4 text-teal-600" aria-hidden />
+              </CardHeader>
+              <CardContent>
+                {matters.length > 0 ? (
+                  <DocumentUploadForm
+                    matterId={matters[0]?.id ?? ""}
+                    matters={matters.map((matter) => ({
+                      id: matter.id,
+                      matterNumber: matter.matterNumber,
+                      title: matter.title
+                    }))}
+                    returnTo="/documents"
+                  />
+                ) : (
+                  <p className="text-sm leading-relaxed text-muted">
+                    No matters are visible to you yet. Open a matter before uploading a document.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Read-only document access</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <p className="text-sm leading-relaxed text-muted">
-                  No matters are visible to you yet. Open a matter before uploading a document.
+                  Your role can read and download documents but cannot upload, version or archive
+                  them.
                 </p>
-              )}
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle>Read-only document access</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm leading-relaxed text-muted">
-                Your role can read and download documents but cannot upload, version or archive
-                them.
-              </p>
-            </CardContent>
-          </Card>
-        )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -103,17 +103,17 @@ export default async function ClientsPage({
                 <tr>
                   <th>Client</th>
                   <th className="hidden sm:table-cell">Type</th>
-                  <th>Open matters</th>
+                  <th className="hidden sm:table-cell">Open matters</th>
                   <th>Risk</th>
-                  <th className="hidden md:table-cell">Contact</th>
+                  <th className="hidden xl:table-cell">Contact</th>
                 </tr>
               </thead>
               <tbody>
                 {clients.map((client) => (
                   <tr key={client.id}>
-                    <td>
+                    <td className="w-full max-w-0">
                       <Link href={`/clients/${client.id}`} className="group block">
-                        <span className="block text-[13px] font-medium text-ink group-hover:text-teal-600">
+                        <span className="block break-words text-[13px] font-medium text-ink group-hover:text-teal-600">
                           {client.displayName}
                         </span>
                         {client.status === "archived" ? (
@@ -126,11 +126,11 @@ export default async function ClientsPage({
                         {client.type === "organisation" ? "Organisation" : "Individual"}
                       </Badge>
                     </td>
-                    <td className="tabular-nums text-muted">{client.openMatters}</td>
+                    <td className="hidden tabular-nums text-muted sm:table-cell">{client.openMatters}</td>
                     <td>
                       <RiskBadge rating={client.riskRating} />
                     </td>
-                    <td className="hidden max-w-56 truncate text-muted md:table-cell">
+                    <td className="hidden max-w-56 truncate text-muted xl:table-cell">
                       {client.email ?? client.phone ?? "—"}
                     </td>
                   </tr>

@@ -56,9 +56,9 @@ export default async function MembersPage({
             <tbody>
               {members.map((member) => (
                 <tr key={member.membershipId}>
-                  <td>
+                  <td className="w-full max-w-0">
                     <p className="text-[12.5px] font-medium text-ink">{member.name}</p>
-                    <p className="text-[11px] text-faint">{member.email}</p>
+                    <p className="break-words text-[11px] text-faint">{member.email}</p>
                   </td>
                   <td>
                     <Badge>{ROLE_LABELS[member.role]}</Badge>
@@ -92,7 +92,7 @@ export default async function MembersPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
+      <div className="space-y-5">
         <Card className="overflow-hidden">
           <CardHeader>
             <CardTitle>Firm members</CardTitle>
@@ -103,9 +103,9 @@ export default async function MembersPage({
               <thead>
                 <tr>
                   <th>Member</th>
-                  <th>Role</th>
-                  <th className="hidden lg:table-cell">Last sign-in</th>
-                  <th className="hidden md:table-cell">Joined</th>
+                  <th className="hidden md:table-cell">Role</th>
+                  <th className="hidden xl:table-cell">Last sign-in</th>
+                  <th className="hidden xl:table-cell">Joined</th>
                   <th className="text-right">Change role</th>
                 </tr>
               </thead>
@@ -114,35 +114,42 @@ export default async function MembersPage({
                   const canEdit =
                     member.userId !== session.actor.userId &&
                     (isOwner || (member.role !== "owner" && member.role !== "admin"));
+                  const roleBadges = (
+                    <>
+                      <Badge tone={member.role === "owner" ? "teal" : "neutral"}>
+                        {ROLE_LABELS[member.role]}
+                      </Badge>
+                      {member.status !== "active" ? <Badge tone="amber">{member.status}</Badge> : null}
+                    </>
+                  );
                   return (
                     <tr key={member.membershipId}>
-                      <td>
+                      <td className="w-full max-w-0">
                         <p className="text-[12.5px] font-medium text-ink">
                           {member.name}
                           {member.userId === session.actor.userId ? (
                             <span className="ml-1.5 text-[9.5px] uppercase tracking-wider text-faint">You</span>
                           ) : null}
                         </p>
-                        <p className="text-[11px] text-faint">{member.email}</p>
-                        {member.title ? <p className="text-[10.5px] text-muted">{member.title}</p> : null}
+                        <p className="truncate text-[11px] text-faint">{member.email}</p>
+                        {member.title ? <p className="truncate text-[10.5px] text-muted">{member.title}</p> : null}
+                        <div className="mt-1.5 flex flex-wrap gap-1 md:hidden">{roleBadges}</div>
                       </td>
-                      <td>
-                        <div className="flex flex-col gap-1">
-                          <Badge tone={member.role === "owner" ? "teal" : "neutral"}>
-                            {ROLE_LABELS[member.role]}
-                          </Badge>
-                          {member.status !== "active" ? <Badge tone="amber">{member.status}</Badge> : null}
-                        </div>
+                      <td className="hidden md:table-cell">
+                        <div className="flex flex-col gap-1">{roleBadges}</div>
                       </td>
-                      <td className="hidden whitespace-nowrap text-[11px] text-muted lg:table-cell">
+                      <td className="hidden whitespace-nowrap text-[11px] text-muted xl:table-cell">
                         {member.lastLoginAt ? formatRelative(member.lastLoginAt) : "Never"}
                       </td>
-                      <td className="hidden whitespace-nowrap text-[11px] text-muted md:table-cell">
+                      <td className="hidden whitespace-nowrap text-[11px] text-muted xl:table-cell">
                         {formatDate(member.joinedAt)}
                       </td>
                       <td className="text-right">
                         {canEdit ? (
-                          <form action={updateMemberRoleAction} className="flex items-center justify-end gap-2">
+                          <form
+                            action={updateMemberRoleAction}
+                            className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:justify-end sm:gap-2"
+                          >
                             <input type="hidden" name="membershipId" value={member.membershipId} />
                             <label className="sr-only" htmlFor={`role-${member.membershipId}`}>
                               Role for {member.name}
@@ -151,7 +158,7 @@ export default async function MembersPage({
                               id={`role-${member.membershipId}`}
                               name="role"
                               defaultValue={member.role}
-                              className="h-8 w-36 text-[11px]"
+                              className="h-8 w-40 text-[11px] sm:w-44"
                             >
                               {(assignableRoles.includes(member.role)
                                 ? assignableRoles
@@ -178,7 +185,7 @@ export default async function MembersPage({
           </div>
         </Card>
 
-        <div className="space-y-5">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Add a member</CardTitle>
