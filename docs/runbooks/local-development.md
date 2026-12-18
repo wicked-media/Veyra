@@ -83,6 +83,7 @@ DATABASE_URL=... pnpm dev
 | Demo seed skipped | The DB already has a firm. Reset or use a fresh DB. |
 | Preview host blocked | Set the exact preview hostname in `VEYRA_DEV_ORIGIN` and restart. |
 | Worker exits immediately | Check `DATABASE_URL` and migration output; production requires `DATABASE_URL`. |
+| Build fails fetching Google Fonts | `next/font/google` downloads Plus Jakarta Sans, Instrument Serif and JetBrains Mono at build time. Allow outbound HTTPS to `fonts.googleapis.com` and `fonts.gstatic.com` during install or build, or reuse a warm Next.js cache. |
 
 ## Testing notes
 

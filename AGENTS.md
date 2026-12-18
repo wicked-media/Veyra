@@ -61,8 +61,12 @@ Use pnpm. Do not replace the lockfile or upgrade dependencies without a reason a
   unused code.
 - Server components by default; `"use client"` only for interaction. Server actions are used for form
   mutations and must re-check the session and permissions.
-- Follow the existing visual language: semantic tokens (`bg-surface`, `text-ink`, `text-muted`),
-  compact professional typography, navy/teal identity, dark mode.
+- Follow the visual system in `docs/architecture/visual-system.md`: semantic tokens (`bg-surface`,
+  `text-ink`, `text-muted`, `bg-canvas`, `border-line`), Plus Jakarta Sans body text, Instrument
+  Serif display headings, JetBrains Mono references, navy/teal identity, double-bezel cards, pill
+  buttons with nested trailing icons, custom cubic-bezier motion, light and dark themes. Do not use
+  Inter, Roboto, Arial, Open Sans or Helvetica, thick icon strokes, plain 1px borders or harsh
+  shadows.
 - Every visible interactive control must work or be plainly marked as unavailable. Do not fabricate
   success states, metrics, integrations or legal data.
 - Prefer editing existing files. Add a package only when a real boundary needs it.

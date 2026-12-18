@@ -28,7 +28,7 @@ validation — trust accounting inside one secure, permission-aware platform.
 | Tasks | Working | Matter and firm tasks, priorities, due dates, completion, audit |
 | Dashboards and insights | Working | Counts and aggregates scoped to what the actor may see |
 | REST API | Working | `/api/v1`, OpenAPI 3.1, cookie auth, same-origin enforcement |
-| UI shell | Working | Responsive sidebar, top bar, command palette, dark mode, accessibility-minded tokens |
+| UI shell | Working | Editorial visual system, floating glass top bar, collapsible sidebar, command palette, light and dark themes, self-hosted fonts |
 | Documents | Working foundation | Private local/object-store boundary, immutable versions, metadata and text search, authorised downloads, scan hook, audit |
 | Calendar and deadlines | Working foundation | Matter/firm events, deadline records, explicit human verification, wall-aware queries |
 | AI assistant | Working foundation | Matter-scoped retrieval, validated citations, prompt-injection framing, local extractive preview; provider-disabled in production without a key |
@@ -51,6 +51,7 @@ The demo seed only runs outside production and only against an empty local datab
 ## Stack
 
 - **Application:** Next.js 15 App Router, React 19, strict TypeScript, Tailwind CSS v4
+- **Typography:** Plus Jakarta Sans (body), Instrument Serif (display) and JetBrains Mono (mono), self-hosted through `next/font`
 - **Data:** PostgreSQL, Drizzle ORM, SQL migrations; embedded PGlite for local development and tests
 - **API:** REST under `/api/v1`, OpenAPI 3.1; transport-neutral handler that can later move to a dedicated service
 - **Auth:** production OIDC + MFA; local credentials adapter is development-only
@@ -126,7 +127,7 @@ packages/
   contracts/           Roles, permissions, domain enums, Zod schemas, API types
   core/                Domain services: auth, clients, matters, tasks, firm admin, dashboards, audit
   database/            Drizzle schema, dual Postgres/PGlite client, migrations
-  ui/                  Small accessible component kit and design tokens
+  ui/                  Accessible component kit and visual primitives
   ai/                  Capability catalogue and AI execution policy (no provider calls)
   integrations/        Provider catalogue and credential-status helpers (no connections)
 docs/                  Product, architecture, security, compliance, decisions, API, runbooks
@@ -154,7 +155,9 @@ transport-neutral so it can become a standalone service without rewriting domain
   Password changes revoke all other sessions.
 - Mutating REST requests enforce same-origin when an `Origin` header is present.
 - Audit records are append-only at the database level (triggers reject update, delete and truncate).
-- The application sends standard security headers and uses no third-party fonts or trackers.
+- The application sends standard security headers. Fonts are self-hosted through `next/font`
+  (downloaded at build time); the browser makes no runtime requests to third-party font, analytics
+  or tracker services.
 - Document downloads require matter access, a clean scan and an audited request. No public document URLs exist.
 - OIDC transactions are one-time, PKCE-protected and short-lived; local password sign-in is refused in production.
 - AI retrieval is matter-scoped and citation-validated. Source text is framed as untrusted evidence, not instructions; AI can only propose a task, never execute one.
@@ -174,6 +177,7 @@ public issue.
 - [Roadmap and acceptance gates](docs/product/roadmap.md)
 - [Development backlog](docs/product/backlog.md)
 - [Architecture overview](docs/architecture/overview.md)
+- [Visual system](docs/architecture/visual-system.md)
 - [Data model](docs/architecture/data-model.md)
 - [AI architecture](docs/architecture/ai.md)
 - [Integration architecture](docs/architecture/integrations.md)

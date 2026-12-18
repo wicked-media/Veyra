@@ -70,7 +70,7 @@ the right time, and every consequential action auditable.
 - Clients, contacts, addresses, matters, parties, teams, tasks, activity.
 - Firm dashboard, matter counts, simple reporting.
 - REST API with OpenAPI 3.1 and same-origin protection.
-- Responsive application shell, command palette and dark mode.
+- Responsive application shell, command palette, light and dark themes, and the editorial visual system.
 
 ### 6.2 Specified next
 

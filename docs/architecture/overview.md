@@ -131,7 +131,12 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
 
 - App Router with server components by default.
 - Server actions for form mutations; each action re-resolves the session and calls a domain service.
-- A compact component kit with semantic CSS variables and dark mode; no remote fonts.
+- The visual system is documented in [the visual system guide](visual-system.md): editorial layout,
+  self-hosted fonts through `next/font`, semantic light and dark tokens, shared primitives in
+  `packages/ui` and the floating shell in `apps/web/components/shell`.
+- Motion uses custom cubic-bezier easing and respects `prefers-reduced-motion`.
+- Tables hide secondary columns at small widths. No page has horizontal overflow at the tested
+  widths from 320px to 1440px.
 - Permission-aware navigation is convenience only; the server is authoritative.
 - Unbuilt modules show an explicit stage and guardrails instead of dead controls or fake data.
 

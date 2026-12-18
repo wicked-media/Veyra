@@ -69,7 +69,7 @@ app↔provider (future OAuth/API), operator↔production (future).
 - Same-origin enforcement for mutating API requests.
 - Generic error responses for unexpected failures; request ids for correlation.
 - Security headers: nosniff, referrer policy, restrictive permissions policy.
-- No third-party fonts, analytics or AI calls.
+- No third-party analytics or AI calls. Fonts are self-hosted through `next/font` (downloaded at build time); the browser makes no third-party font requests.
 - Production demo seed disabled; synthetic `.demo` data only.
 
 ## 5. Residual risks and required work
