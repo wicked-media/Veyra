@@ -7,7 +7,7 @@ import {
 import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@veyra/ui";
 import type { DocumentSummary } from "@veyra/core";
 import { archiveDocumentAction } from "@/lib/actions/documents";
-import { formatDate } from "@/lib/format";
+import { getFirmClock } from "@/lib/firm-clock";
 import { DocumentUploadForm } from "./document-upload-form";
 
 function scanTone(status: DocumentSummary["scanStatus"]): "teal" | "amber" | "red" {
@@ -16,7 +16,7 @@ function scanTone(status: DocumentSummary["scanStatus"]): "teal" | "amber" | "re
   return "amber";
 }
 
-export function DocumentList({
+export async function DocumentList({
   documents,
   canManage,
   returnTo,
@@ -27,6 +27,7 @@ export function DocumentList({
   returnTo: string;
   showMatter?: boolean;
 }) {
+  const clock = await getFirmClock();
   if (documents.length === 0) {
     return (
       <EmptyState
@@ -101,7 +102,7 @@ export function DocumentList({
                   </Badge>
                 </td>
                 <td className="hidden whitespace-nowrap text-muted 2xl:table-cell">
-                  {formatDate(document.updatedAt)}
+                  {clock.formatDate(document.updatedAt)}
                 </td>
                 <td>
                   <div className="flex flex-wrap items-center justify-end gap-2 max-sm:flex-col max-sm:items-end sm:flex-nowrap">

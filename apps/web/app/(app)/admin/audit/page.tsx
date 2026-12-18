@@ -4,8 +4,9 @@ import { ScrollText } from "lucide-react";
 import { Badge, Button, Card, EmptyState, PageHeader, Select } from "@veyra/ui";
 import { listAuditEvents } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { formatDateTime, humaniseAction } from "@/lib/format";
+import { humaniseAction } from "@/lib/format";
 import { AccessDenied } from "@/components/access-denied";
 
 export const metadata: Metadata = { title: "Audit log" };
@@ -28,6 +29,7 @@ export default async function AuditPage({
   }
 
   const query = await searchParams;
+  const clock = await getFirmClock();
   const entityType =
     query.entityType && ENTITY_TYPES.includes(query.entityType) ? query.entityType : undefined;
   const events = await listAuditEvents(await getDb(), session.actor, { entityType, limit: 150 });
@@ -88,7 +90,7 @@ export default async function AuditPage({
                 {events.map((event) => (
                   <tr key={event.id}>
                     <td className="whitespace-nowrap text-[11px] text-muted">
-                      {formatDateTime(event.createdAt)}
+                      {clock.formatDateTime(event.createdAt)}
                     </td>
                     <td className="hidden whitespace-nowrap text-[11.5px] text-ink sm:table-cell">
                       {event.actorName ?? "System"}

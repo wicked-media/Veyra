@@ -12,8 +12,9 @@ import {
 } from "@veyra/ui";
 import { getClientWorkspace, isAppError } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { formatDate, formatRelative, humaniseAction } from "@/lib/format";
+import { humaniseAction } from "@/lib/format";
 import { LinkButton } from "@/components/link-button";
 import { MatterStatusBadge, RiskBadge } from "@/components/status-badge";
 import { ClientEditForm } from "@/components/forms/client-edit-form";
@@ -32,6 +33,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   );
 
   const { client, matters, contacts, addresses, activity } = workspace;
+  const clock = await getFirmClock();
   const canUpdate = session.actor.permissions.includes("client:update");
   const canArchive = session.actor.permissions.includes("client:archive");
 
@@ -97,7 +99,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                           <MatterStatusBadge status={matter.status} />
                         </td>
                         <td className="hidden whitespace-nowrap text-muted sm:table-cell">
-                          {formatDate(matter.openedAt)}
+                          {clock.formatDate(matter.openedAt)}
                         </td>
                       </tr>
                     ))}
@@ -188,7 +190,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                       <div>
                         <p className="text-[12.5px] font-medium text-ink">{humaniseAction(event.action)}</p>
                         <p className="text-[11px] text-faint">
-                          {event.actorName ?? "System"} · {formatRelative(event.createdAt)}
+                          {event.actorName ?? "System"} · {clock.formatRelative(event.createdAt)}
                         </p>
                       </div>
                     </li>
@@ -213,7 +215,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 ["Phone", client.phone ?? "—"],
                 ["ABN", client.abn ?? "—"],
                 ["Referral source", client.source ?? "—"],
-                ["Created", formatDate(client.createdAt)]
+                ["Created", clock.formatDate(client.createdAt)]
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4">
                   <span className="text-muted">{label}</span>

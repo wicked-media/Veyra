@@ -14,8 +14,8 @@ import {
 } from "@veyra/ui";
 import { listMembers } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { formatDate, formatRelative } from "@/lib/format";
 import { AccessDenied } from "@/components/access-denied";
 import { InviteMemberForm } from "@/components/forms/invite-member-form";
 import { updateMemberRoleAction } from "@/lib/actions/org";
@@ -38,6 +38,7 @@ export default async function MembersPage({
     : ROLES.filter((role) => role !== "owner" && role !== "admin");
 
   const query = await searchParams;
+  const clock = await getFirmClock();
 
   if (!canManage) {
     return (
@@ -139,10 +140,10 @@ export default async function MembersPage({
                         <div className="flex flex-col gap-1">{roleBadges}</div>
                       </td>
                       <td className="hidden whitespace-nowrap text-[11px] text-muted xl:table-cell">
-                        {member.lastLoginAt ? formatRelative(member.lastLoginAt) : "Never"}
+                        {member.lastLoginAt ? clock.formatRelative(member.lastLoginAt) : "Never"}
                       </td>
                       <td className="hidden whitespace-nowrap text-[11px] text-muted xl:table-cell">
-                        {formatDate(member.joinedAt)}
+                        {clock.formatDate(member.joinedAt)}
                       </td>
                       <td className="text-right">
                         {canEdit ? (

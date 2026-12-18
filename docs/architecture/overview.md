@@ -144,6 +144,12 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
 ## 8. UI
 
 - App Router with server components by default.
+- The matter workspace owns its tab permissions and chapter loading in
+  `apps/web/lib/matter-workspace.ts`. The co-located `matter-workspace.tsx` view is the shell for
+  the header, tabs and error banner; each tab renders one chapter module from
+  `apps/web/app/(app)/matters/[id]/chapters/`. The route only resolves the session and renders the
+  shell. Chapter data loads only for the active, permitted tab, and the calendar assignee list
+  depends on calendar permission, not task permission.
 - Server actions for form mutations; each action re-resolves the session and calls a domain service.
 - The visual system is documented in [the visual system guide](visual-system.md): editorial layout,
   self-hosted fonts through `next/font`, semantic light and dark tokens, shared primitives in
