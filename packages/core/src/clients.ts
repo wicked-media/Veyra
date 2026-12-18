@@ -1,67 +1,16 @@
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import type { VeyraDb } from "@veyra/database";
-import type { ClientSummary, MatterSummary } from "@veyra/contracts";
-import {
-  auditEvents,
-  clientAddresses,
-  clientContacts,
-  clients,
-  matters,
-  users
-} from "@veyra/database";
-import { assertPermission } from "./access";
+import type { ClientSummary } from "@veyra/contracts";
+import { clients, matters } from "@veyra/database";
+import { assertPermission, visibleMatterCondition } from "./access";
 import { recordAudit } from "./audit";
 import { notFound } from "./errors";
-import { listMatters, type MatterActivityItem } from "./matters";
 import type { Actor, DbExecutor } from "./types";
 
 export interface ClientListFilters {
   q?: string;
   status?: "active" | "archived" | "all";
   limit?: number;
-}
-
-export interface ClientContact {
-  id: string;
-  name: string;
-  title: string | null;
-  email: string | null;
-  phone: string | null;
-  isPrimary: boolean;
-}
-
-export interface ClientAddress {
-  id: string;
-  label: string;
-  line1: string;
-  line2: string | null;
-  suburb: string | null;
-  state: string | null;
-  postcode: string | null;
-  country: string;
-}
-
-export interface ClientWorkspace {
-  client: {
-    id: string;
-    type: string;
-    displayName: string;
-    firstName: string | null;
-    lastName: string | null;
-    organisationName: string | null;
-    email: string | null;
-    phone: string | null;
-    abn: string | null;
-    status: string;
-    riskRating: string;
-    source: string | null;
-    notes: string | null;
-    createdAt: string;
-  };
-  matters: MatterSummary[];
-  contacts: ClientContact[];
-  addresses: ClientAddress[];
-  activity: MatterActivityItem[];
 }
 
 function escapeLike(value: string): string {
@@ -97,112 +46,36 @@ export async function listClients(
       status: clients.status,
       riskRating: clients.riskRating,
       email: clients.email,
-      phone: clients.phone,
-      openMatters: sql<number>`(
-        select count(*)::int from ${matters}
-        where ${matters.clientId} = ${clients.id} and ${matters.status} = 'open'
-      )`
+      phone: clients.phone
     })
     .from(clients)
     .where(and(...conditions))
     .orderBy(desc(clients.updatedAt))
     .limit(filters.limit ?? 50);
 
-  return rows;
-}
+  if (rows.length === 0) return [];
 
-export async function getClientWorkspace(
-  db: DbExecutor,
-  actor: Actor,
-  clientId: string
-): Promise<ClientWorkspace> {
-  assertPermission(actor, "client:read");
-
-  const clientRows = await db
-    .select()
-    .from(clients)
-    .where(and(eq(clients.id, clientId), eq(clients.organisationId, actor.organisationId)))
-    .limit(1);
-  const client = clientRows[0];
-  if (!client) throw notFound("Client not found");
-
-  const matterList = await listMatters(db, actor, { clientId, status: "all", limit: 100 });
-
-  const contacts = await db
+  const countRows = await db
     .select({
-      id: clientContacts.id,
-      name: clientContacts.name,
-      title: clientContacts.title,
-      email: clientContacts.email,
-      phone: clientContacts.phone,
-      isPrimary: clientContacts.isPrimary
+      clientId: matters.clientId,
+      openMatters: sql<number>`count(*)::int`
     })
-    .from(clientContacts)
-    .where(eq(clientContacts.clientId, clientId))
-    .orderBy(desc(clientContacts.isPrimary));
-
-  const addresses = await db
-    .select({
-      id: clientAddresses.id,
-      label: clientAddresses.label,
-      line1: clientAddresses.line1,
-      line2: clientAddresses.line2,
-      suburb: clientAddresses.suburb,
-      state: clientAddresses.state,
-      postcode: clientAddresses.postcode,
-      country: clientAddresses.country
-    })
-    .from(clientAddresses)
-    .where(eq(clientAddresses.clientId, clientId));
-
-  const activityRows = await db
-    .select({
-      id: auditEvents.id,
-      action: auditEvents.action,
-      actorName: users.name,
-      metadata: auditEvents.metadata,
-      createdAt: auditEvents.createdAt
-    })
-    .from(auditEvents)
-    .leftJoin(users, eq(users.id, auditEvents.actorUserId))
+    .from(matters)
     .where(
       and(
-        eq(auditEvents.organisationId, actor.organisationId),
-        eq(auditEvents.entityType, "client"),
-        eq(auditEvents.entityId, clientId)
+        eq(matters.organisationId, actor.organisationId),
+        eq(matters.status, "open"),
+        inArray(
+          matters.clientId,
+          rows.map((row) => row.id)
+        ),
+        visibleMatterCondition(actor)
       )
     )
-    .orderBy(desc(auditEvents.createdAt))
-    .limit(20);
+    .groupBy(matters.clientId);
+  const counts = new Map(countRows.map((row) => [row.clientId, row.openMatters]));
 
-  return {
-    client: {
-      id: client.id,
-      type: client.type,
-      displayName: client.displayName,
-      firstName: client.firstName,
-      lastName: client.lastName,
-      organisationName: client.organisationName,
-      email: client.email,
-      phone: client.phone,
-      abn: client.abn,
-      status: client.status,
-      riskRating: client.riskRating,
-      source: client.source,
-      notes: client.notes,
-      createdAt: client.createdAt.toISOString()
-    },
-    matters: matterList,
-    contacts,
-    addresses,
-    activity: activityRows.map((row) => ({
-      id: row.id,
-      action: row.action,
-      actorName: row.actorName,
-      metadata: row.metadata,
-      createdAt: row.createdAt.toISOString()
-    }))
-  };
+  return rows.map((row) => ({ ...row, openMatters: counts.get(row.id) ?? 0 }));
 }
 
 export interface CreateClientInput {

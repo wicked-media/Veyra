@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { auditEvents, tasks, type DatabaseHandle } from "@veyra/database";
+import {
+  auditEvents,
+  calendarEvents,
+  deadlines,
+  tasks,
+  type DatabaseHandle
+} from "@veyra/database";
 import {
   createMatter,
   createTask,
@@ -7,6 +13,7 @@ import {
   getDashboard,
   getMatterWorkspace,
   listAuditEvents,
+  listCalendar,
   listClients,
   listMatters,
   listTasks,
@@ -143,6 +150,64 @@ beforeAll(async () => {
       assigneeUserId: betaOwner.id,
       title: "Beta matter task",
       createdBy: betaOwner.id
+    }
+  ]);
+
+  await db.insert(calendarEvents).values([
+    {
+      organisationId: alpha.id,
+      matterId: openMatter.id,
+      title: "Open matter event",
+      startsAt: new Date("2026-12-20T01:00:00.000Z")
+    },
+    {
+      organisationId: alpha.id,
+      matterId: restrictedMatter.id,
+      title: "Restricted matter event",
+      startsAt: new Date("2026-12-20T02:00:00.000Z")
+    },
+    {
+      organisationId: alpha.id,
+      matterId: walledMatter.id,
+      title: "Walled matter event",
+      startsAt: new Date("2026-12-20T03:00:00.000Z")
+    },
+    {
+      organisationId: beta.id,
+      matterId: betaMatter.id,
+      title: "Beta matter event",
+      startsAt: new Date("2026-12-20T04:00:00.000Z")
+    }
+  ]);
+
+  await db.insert(deadlines).values([
+    {
+      organisationId: alpha.id,
+      matterId: openMatter.id,
+      title: "Open matter deadline",
+      dueOn: "2026-12-24",
+      category: "filing"
+    },
+    {
+      organisationId: alpha.id,
+      matterId: restrictedMatter.id,
+      title: "Restricted matter deadline",
+      dueOn: "2026-12-24",
+      category: "court"
+    },
+    {
+      organisationId: alpha.id,
+      matterId: walledMatter.id,
+      title: "Walled matter deadline",
+      dueOn: "2026-12-24",
+      category: "limitation"
+    },
+    {
+      organisationId: beta.id,
+      matterId: betaMatter.id,
+      title: "Beta matter deadline",
+      dueOn: "2026-12-24",
+      category: "internal"
     }
   ]);
 
@@ -309,6 +374,49 @@ describe("restricted matters and ethical walls", () => {
 
     const adminTasks = await listTasks(handle.db, alphaAdmin.actor, { status: "all" });
     expect(adminTasks.map((row) => row.title)).not.toContain("Walled matter task");
+  });
+
+  it("counts only visible open matters on a client row", async () => {
+    const countFor = async (actor: TestUser["actor"], clientId: string) => {
+      const clients = await listClients(handle.db, actor, { status: "all" });
+      return clients.find((row) => row.id === clientId)?.openMatters;
+    };
+
+    expect(await countFor(alphaOwner.actor, alphaClient.id)).toBe(1);
+    expect(await countFor(alphaAdmin.actor, alphaClient.id)).toBe(2);
+    expect(await countFor(alphaSolicitor.actor, alphaClient.id)).toBe(2);
+    expect(await countFor(betaOwner.actor, betaClient.id)).toBe(1);
+  });
+
+  it("filters calendar events and deadlines through matter visibility", async () => {
+    const ownerCalendar = await listCalendar(handle.db, alphaOwner.actor);
+    expect(ownerCalendar.events.map((row) => row.title)).toContain("Open matter event");
+    expect(ownerCalendar.events.map((row) => row.title)).not.toContain("Restricted matter event");
+    expect(ownerCalendar.events.map((row) => row.title)).not.toContain("Walled matter event");
+    expect(ownerCalendar.deadlines.map((row) => row.title)).toContain("Open matter deadline");
+    expect(ownerCalendar.deadlines.map((row) => row.title)).not.toContain(
+      "Restricted matter deadline"
+    );
+    expect(ownerCalendar.deadlines.map((row) => row.title)).not.toContain("Walled matter deadline");
+
+    const solicitorCalendar = await listCalendar(handle.db, alphaSolicitor.actor);
+    expect(solicitorCalendar.events.map((row) => row.title)).toContain("Restricted matter event");
+    expect(solicitorCalendar.deadlines.map((row) => row.title)).toContain(
+      "Restricted matter deadline"
+    );
+    expect(solicitorCalendar.events.map((row) => row.title)).not.toContain("Walled matter event");
+    expect(solicitorCalendar.deadlines.map((row) => row.title)).not.toContain(
+      "Walled matter deadline"
+    );
+
+    const adminCalendar = await listCalendar(handle.db, alphaAdmin.actor);
+    expect(adminCalendar.events.map((row) => row.title)).toContain("Restricted matter event");
+    expect(adminCalendar.events.map((row) => row.title)).not.toContain("Walled matter event");
+    expect(adminCalendar.deadlines.map((row) => row.title)).not.toContain("Walled matter deadline");
+
+    const betaCalendar = await listCalendar(handle.db, betaOwner.actor);
+    expect(betaCalendar.events.map((row) => row.title)).toEqual(["Beta matter event"]);
+    expect(betaCalendar.deadlines.map((row) => row.title)).toEqual(["Beta matter deadline"]);
   });
 
   it("filters audit history through matter visibility", async () => {

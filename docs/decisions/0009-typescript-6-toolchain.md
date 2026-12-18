@@ -43,5 +43,7 @@ and `TS2882` (the `globals.css` side-effect import). `typescript-eslint@8.74.0` 
   This matches the existing `worker`/`core`/`database` pattern but remains a phantom dependency to
   fix workspace-wide.
 - TypeScript 6.1 will require a `typescript-eslint` bump before it can be adopted.
+- The Next.js 16 migration that this ADR kept separate is recorded in
+  [ADR 0011](0011-nextjs-16-turbopack.md).
 - Dependency upgrades continue to be verified individually: a frozen install plus typecheck, lint,
   tests and build in a throwaway worktree, with CI and CodeQL green before merge.

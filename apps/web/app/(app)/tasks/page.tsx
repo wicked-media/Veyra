@@ -13,8 +13,8 @@ import {
 } from "@veyra/ui";
 import { listMatters, listMembers, listTasks } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { dueLabel, todayIsoDate } from "@/lib/format";
 import { AccessDenied } from "@/components/access-denied";
 import { TaskForm } from "@/components/forms/task-form";
 import { TaskCompleteForm } from "@/components/task-complete-form";
@@ -39,6 +39,7 @@ export default async function TasksPage({
 
   const query = await searchParams;
   const db = await getDb();
+  const clock = await getFirmClock();
   const statusOptions = ["open", "todo", "in_progress", "done", "all"] as const;
   const status = statusOptions.includes((query.status ?? "open") as (typeof statusOptions)[number])
     ? ((query.status ?? "open") as (typeof statusOptions)[number])
@@ -52,7 +53,7 @@ export default async function TasksPage({
   ]);
 
   const canCreate = session.actor.permissions.includes("task:create");
-  const today = todayIsoDate();
+  const today = clock.todayIsoDate();
 
   return (
     <div className="space-y-6">
@@ -134,7 +135,7 @@ export default async function TasksPage({
                   </thead>
                   <tbody>
                     {tasks.map((task) => {
-                      const due = dueLabel(task.dueOn, today);
+                      const due = clock.dueLabel(task.dueOn, today);
                       return (
                         <tr key={task.id}>
                           <td className="max-w-64">

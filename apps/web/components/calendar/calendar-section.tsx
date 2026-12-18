@@ -13,7 +13,7 @@ import {
   updateDeadlineStatusAction,
   verifyDeadlineAction
 } from "@/lib/actions/calendar";
-import { dueLabel, formatDate, formatDateTime, todayIsoDate } from "@/lib/format";
+import { getFirmClock } from "@/lib/firm-clock";
 
 function verificationTone(verification: DeadlineRow["verification"]): "teal" | "amber" {
   return verification === "verified" ? "teal" : "amber";
@@ -26,7 +26,7 @@ function deadlineTone(status: DeadlineRow["status"]): "neutral" | "teal" | "ambe
   return "amber";
 }
 
-export function CalendarSection({
+export async function CalendarSection({
   events,
   deadlines,
   matters,
@@ -45,7 +45,8 @@ export function CalendarSection({
   canCreate: boolean;
   canUpdate: boolean;
 }) {
-  const today = todayIsoDate();
+  const clock = await getFirmClock();
+  const today = clock.todayIsoDate();
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
@@ -84,9 +85,9 @@ export function CalendarSection({
                     <span className="inline-flex items-center gap-1.5">
                       <Clock3 className="size-3.5 text-teal-600" aria-hidden />
                       {event.allDay
-                        ? `${formatDate(event.startsAt)} · All day`
-                        : formatDateTime(event.startsAt)}
-                      {event.endsAt && !event.allDay ? ` – ${formatDateTime(event.endsAt)}` : ""}
+                        ? `${clock.formatDate(event.startsAt)} · All day`
+                        : clock.formatDateTime(event.startsAt)}
+                      {event.endsAt && !event.allDay ? ` – ${clock.formatDateTime(event.endsAt)}` : ""}
                     </span>
                     {event.location ? (
                       <span className="inline-flex items-center gap-1.5">
@@ -114,7 +115,7 @@ export function CalendarSection({
               <p className="py-4 text-sm text-muted">No deadlines recorded in this period.</p>
             ) : (
               deadlines.map((deadline) => {
-                const due = dueLabel(deadline.dueOn, today);
+                const due = clock.dueLabel(deadline.dueOn, today);
                 return (
                   <article key={deadline.id} className="rounded-xl border border-line px-4 py-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -149,7 +150,7 @@ export function CalendarSection({
                       >
                         {due.label}
                         {deadline.verifiedByName
-                          ? ` · verified by ${deadline.verifiedByName}${deadline.verifiedAt ? ` on ${formatDate(deadline.verifiedAt)}` : ""}`
+                          ? ` · verified by ${deadline.verifiedByName}${deadline.verifiedAt ? ` on ${clock.formatDate(deadline.verifiedAt)}` : ""}`
                           : ""}
                       </p>
                       {canUpdate ? (

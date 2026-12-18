@@ -1,14 +1,13 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { TaskPriority, TaskStatus, TaskSummary } from "@veyra/contracts";
 import type { VeyraDb } from "@veyra/database";
+import { matters, tasks, users } from "@veyra/database";
 import {
-  matters,
-  matterMembers,
-  matterWalls,
-  tasks,
-  users
-} from "@veyra/database";
-import { assertPermission, requireActiveMember, requireMatterAccess } from "./access";
+  assertPermission,
+  requireActiveMember,
+  requireMatterAccess,
+  visibleMatterIdCondition
+} from "./access";
 import { recordAudit } from "./audit";
 import { notFound } from "./errors";
 import type { Actor, DbExecutor } from "./types";
@@ -19,22 +18,7 @@ import type { Actor, DbExecutor } from "./types";
  * stays hidden.
  */
 export function visibleTaskCondition(actor: Actor): SQL {
-  return sql`(
-    ${tasks.matterId} is null
-    or exists (
-      select 1 from ${matters} m
-      where m.id = ${tasks.matterId}
-        and m.organisation_id = ${actor.organisationId}
-        and (m.restricted = false or exists (
-          select 1 from ${matterMembers} mm
-          where mm.matter_id = m.id and mm.user_id = ${actor.userId}
-        ))
-        and not exists (
-          select 1 from ${matterWalls} mw
-          where mw.matter_id = m.id and mw.user_id = ${actor.userId}
-        )
-    )
-  )`;
+  return sql`(${tasks.matterId} is null or ${visibleMatterIdCondition(actor, tasks.matterId)})`;
 }
 
 export interface TaskListFilters {
