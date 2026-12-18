@@ -17,3 +17,10 @@ overrides:
   # esbuild 0.18.20, affected by GHSA-67mh-4wv8-2f99 (patched in 0.25.0).
   # Resolve it to the 0.25.12 build drizzle-kit already uses.
   '@esbuild-kit/core-utils>esbuild': 0.25.12
+  # minimatch 11.0.9 (dev-only, reached through eslint and typescript-eslint) is
+  # affected by GHSA-3924-r96c-gp9w (patched in 11.0.10). Resolve every copy to
+  # 11.0.12; eslint and @eslint/config-array accept ^11.0.5.
+  minimatch: 11.0.12
+  # vite 8.3.6 (dev-only, reached through vitest) is affected by
+  # GHSA-p4f5-76q4-ffq7 (patched in 8.3.7). Resolve it to 8.3.7.
+  vite: 8.3.7
