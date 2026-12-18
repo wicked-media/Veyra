@@ -9,11 +9,10 @@ onlyBuiltDependencies:
   - sharp
   - unrs-resolver
 
-# next@15.5.x pins postcss 8.4.31, which carries the PostCSS advisories fixed in
-# 8.5.10 and 8.5.23. Resolve Next.js's own postcss to the 8.5.32 build already
-# used by the rest of the workspace instead of moving Next.js off 15.
+# next@16.5.0 pins postcss 8.5.23. Resolve Next.js's own postcss to the 8.5.33
+# build already used by Tailwind CSS so Next.js shares it.
 overrides:
-  next>postcss: 8.5.32
+  next>postcss: 8.5.33
   # @esbuild-kit/core-utils@3.3.2 (dev-only, reached through drizzle-kit) pins
   # esbuild 0.18.20, affected by GHSA-67mh-4wv8-2f99 (patched in 0.25.0).
   # Resolve it to the 0.25.12 build drizzle-kit already uses.

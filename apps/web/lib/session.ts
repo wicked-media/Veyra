@@ -28,7 +28,7 @@ export async function requireSession(): Promise<SessionContext> {
 
 /**
  * Every protected page/action uses this: a temporary password must be replaced
- * before the rest of the firm can be used. The middleware supplies the current
+ * before the rest of the firm can be used. The proxy supplies the current
  * pathname so the password screen itself is not redirected.
  */
 export async function requireAppSession(): Promise<SessionContext> {
