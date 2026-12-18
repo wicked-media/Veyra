@@ -94,7 +94,7 @@ describe("AI policy", () => {
     );
   });
 
-  it("requires matter access, purpose and the AI permission", () => {
+  it("requires matter access proof, purpose and the AI permission", () => {
     const configuration = resolveAiConfiguration({ NODE_ENV: "development" });
     expect(() =>
       assertAiExecutionAllowed(
@@ -102,8 +102,7 @@ describe("AI policy", () => {
           userId: "user-1",
           organisationId: "org-1",
           permissions: ["matter:read", "ai:use"],
-          matterId: "matter-1",
-          matterAccessGranted: true,
+          matterAccess: { id: "matter-1", organisationId: "org-1" },
           purpose: "matter summary"
         },
         configuration
@@ -116,8 +115,20 @@ describe("AI policy", () => {
           userId: "user-1",
           organisationId: "org-1",
           permissions: ["matter:read", "ai:use"],
-          matterId: "matter-1",
-          matterAccessGranted: false,
+          matterAccess: null,
+          purpose: "matter summary"
+        },
+        configuration
+      )
+    ).toThrow(/verified matter access/i);
+
+    expect(() =>
+      assertAiExecutionAllowed(
+        {
+          userId: "user-1",
+          organisationId: "org-1",
+          permissions: ["matter:read", "ai:use"],
+          matterAccess: { id: "matter-1", organisationId: "org-other" },
           purpose: "matter summary"
         },
         configuration
@@ -130,8 +141,7 @@ describe("AI policy", () => {
           userId: "user-1",
           organisationId: "org-1",
           permissions: [],
-          matterId: null,
-          matterAccessGranted: true,
+          matterAccess: { id: "matter-1", organisationId: "org-1" },
           purpose: ""
         },
         configuration

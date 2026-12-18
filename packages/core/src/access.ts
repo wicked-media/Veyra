@@ -1,33 +1,66 @@
-import { and, eq, sql, type SQL } from "drizzle-orm";
+import { and, eq, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { MatterStatus, Permission, PracticeArea } from "@veyra/contracts";
 import { memberships, matters, matterMembers, matterWalls, users } from "@veyra/database";
 import { hasPermission } from "@veyra/auth";
 import { forbidden, notFound } from "./errors";
 import type { Actor, DbExecutor } from "./types";
 
+interface MatterVisibilityColumns {
+  id: SQLWrapper;
+  organisationId: SQLWrapper;
+  restricted: SQLWrapper;
+}
+
 /**
- * The single source of matter visibility. It combines:
- *   1. tenant scope,
- *   2. ethical walls (deny always wins),
- *   3. restricted-matter team membership.
+ * The one matter-visibility rule: tenant scope, ethical walls (deny always
+ * wins), and restricted-matter team membership.
+ */
+function matterVisibilityRules(actor: Actor, matter: MatterVisibilityColumns): SQL {
+  return sql`(
+    ${matter.organisationId} = ${actor.organisationId}
+    and not exists (
+      select 1 from ${matterWalls} mw
+      where mw.matter_id = ${matter.id} and mw.user_id = ${actor.userId}
+    )
+    and (
+      ${matter.restricted} = false
+      or exists (
+        select 1 from ${matterMembers} mm
+        where mm.matter_id = ${matter.id} and mm.user_id = ${actor.userId}
+      )
+    )
+  )`;
+}
+
+/**
+ * Visibility for a query that reads `matters` directly. The rule runs on the
+ * row already in scope, so straight matter lists avoid a correlated subquery.
  *
  * Callers must separately check the org-level permission for the operation.
  */
 export function visibleMatterCondition(actor: Actor): SQL {
-  return and(
-    eq(matters.organisationId, actor.organisationId),
-    sql`not exists (
-      select 1 from ${matterWalls} mw
-      where mw.matter_id = ${matters.id} and mw.user_id = ${actor.userId}
-    )`,
-    sql`(
-      ${matters.restricted} = false
-      or exists (
-        select 1 from ${matterMembers} mm
-        where mm.matter_id = ${matters.id} and mm.user_id = ${actor.userId}
-      )
-    )`
-  ) as SQL;
+  return matterVisibilityRules(actor, {
+    id: matters.id,
+    organisationId: matters.organisationId,
+    restricted: matters.restricted
+  });
+}
+
+/**
+ * Visibility for a matter-derived table (tasks, calendar events, deadlines).
+ * `matterId` is that table's matter id column; the same shared rule is applied
+ * through one subquery so derived tables cannot drift.
+ */
+export function visibleMatterIdCondition(actor: Actor, matterId: SQLWrapper): SQL {
+  return sql`exists (
+    select 1 from ${matters} visible_matter
+    where visible_matter.id = ${matterId}
+      and ${matterVisibilityRules(actor, {
+        id: sql`visible_matter.id`,
+        organisationId: sql`visible_matter.organisation_id`,
+        restricted: sql`visible_matter.restricted`
+      })}
+  )`;
 }
 
 export function assertPermission(actor: Actor, permission: Permission): void {

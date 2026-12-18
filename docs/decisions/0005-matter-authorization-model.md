@@ -19,6 +19,8 @@ Matter visibility is a single server-side condition:
 
 All matter-derived reads and writes use this through `requireMatterAccess` or
 `visibleMatterCondition`: workspace, lists, tasks, audit, dashboard activity, insights and search.
+Matter-derived tables call `visibleMatterIdCondition(actor, matterIdColumn)` with their own matter
+id column instead of copying the wall or restricted-team rule.
 A denied restricted/walled matter returns **404**, not 403, so existence is not disclosed.
 
 Role permissions still gate the operation (for example `matter:create`); the matter condition can
