@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 
-export interface NavItem {
+interface NavItem {
   label: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
@@ -27,7 +27,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-export const NAV_SECTIONS: NavSection[] = [
+const NAV_SECTIONS: NavSection[] = [
   {
     label: "Workspace",
     items: [

@@ -62,7 +62,6 @@ tokens change.
 | `--warning` | `#a86a12` | `#e3ad5b` | `text-warning` | Warning |
 | `--danger` | `#b83b34` | `#ef827c` | `text-danger` | Error and destructive actions |
 | `--info` | `#2c678f` | `#80bae0` | `text-info` | Informational |
-| `--ring` | `rgba(30, 155, 132, 0.42)` | `rgba(67, 201, 174, 0.4)` | — | Focus ring |
 
 Two fixed brand colours are available in both themes: `teal-400` (`#4ad3b7`) for accents on dark
 surfaces and `navy-950` (`#061218`) for dark text on teal buttons and modal overlays.
@@ -86,8 +85,8 @@ white or navy overlays on dark or glass surfaces.
   rounded corners, a soft inset top highlight and a diffuse shadow (`Card`, `StatCard`,
   `EmptyState`).
 - **Buttons** are pill-shaped (`rounded-full`) with an optional nested trailing icon in a circular
-  chip. Shared classes live in `packages/ui/src/button.tsx`: `buttonBase`, `buttonVariants`,
-  `buttonSizes` and `trailingIconClass`. `LinkButton` reuses them.
+  chip. Shared styles and the trailing icon live in `packages/ui/src/button.tsx`: `buttonBase`,
+  `buttonVariants`, `buttonSizes` and `ButtonTrailingIcon`. `LinkButton` reuses them.
 - **Inputs** use `rounded-xl`, a translucent canvas fill, a teal focus ring and a custom select
   chevron. Labels are small uppercase text with wide tracking.
 - **Badges** are pills with tone variants (`neutral`, `teal`, `amber`, `red`, `blue`, `slate`) and

@@ -24,7 +24,6 @@
   --warning: #a86a12;
   --danger: #b83b34;
   --info: #2c678f;
-  --ring: rgba(30, 155, 132, 0.42);
 }
 
 .dark {
@@ -47,7 +46,6 @@
   --warning: #e3ad5b;
   --danger: #ef827c;
   --info: #80bae0;
-  --ring: rgba(67, 201, 174, 0.4);
 }
 
 @theme inline {

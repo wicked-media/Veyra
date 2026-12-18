@@ -28,9 +28,17 @@ export const buttonBase =
   "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
-export const trailingIconClass =
+const trailingIconClass =
   `ml-0.5 grid shrink-0 place-items-center rounded-full bg-navy-950/10 transition-transform duration-500 ${motionEase} ` +
   "group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-110";
+
+export function ButtonTrailingIcon({ size, children }: { size: ButtonSize; children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className={cn(trailingIconClass, size === "sm" ? "size-5" : "size-6")}>
+      {children}
+    </span>
+  );
+}
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -61,14 +69,7 @@ export function Button({
     >
       <span className="sheen" aria-hidden="true" />
       {children}
-      {trailingIcon ? (
-        <span
-          aria-hidden="true"
-          className={cn(trailingIconClass, size === "sm" ? "size-5" : "size-6")}
-        >
-          {trailingIcon}
-        </span>
-      ) : null}
+      {trailingIcon ? <ButtonTrailingIcon size={size}>{trailingIcon}</ButtonTrailingIcon> : null}
     </button>
   );
 }

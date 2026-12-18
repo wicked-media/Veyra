@@ -1,9 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { buttonBase, buttonSizes, buttonVariants, cn, trailingIconClass } from "@veyra/ui";
+import {
+  ButtonTrailingIcon,
+  buttonBase,
+  buttonSizes,
+  buttonVariants,
+  cn,
+  type ButtonSize
+} from "@veyra/ui";
 
 type Variant = "primary" | "secondary" | "ghost";
-type Size = "sm" | "md";
 
 export function LinkButton({
   href,
@@ -15,7 +21,7 @@ export function LinkButton({
 }: {
   href: string;
   variant?: Variant;
-  size?: Size;
+  size?: ButtonSize;
   trailingIcon?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -27,11 +33,7 @@ export function LinkButton({
     >
       <span className="sheen" aria-hidden="true" />
       {children}
-      {trailingIcon ? (
-        <span aria-hidden="true" className={cn(trailingIconClass, size === "sm" ? "size-5" : "size-6")}>
-          {trailingIcon}
-        </span>
-      ) : null}
+      {trailingIcon ? <ButtonTrailingIcon size={size}>{trailingIcon}</ButtonTrailingIcon> : null}
     </Link>
   );
 }
