@@ -17,8 +17,8 @@ import {
 } from "@veyra/ui";
 import { listMatters } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { formatDate } from "@/lib/format";
 import { LinkButton } from "@/components/link-button";
 import { MatterStatusBadge } from "@/components/status-badge";
 
@@ -44,6 +44,7 @@ export default async function MattersPage({
   const filters = parsed.success ? parsed.data : { status: "all" as const, limit: 100 };
 
   const matters = await listMatters(await getDb(), session.actor, filters);
+  const clock = await getFirmClock();
   const canCreate = session.actor.permissions.includes("matter:create");
 
   return (
@@ -163,7 +164,7 @@ export default async function MattersPage({
                       <MatterStatusBadge status={matter.status} />
                     </td>
                     <td className="hidden whitespace-nowrap text-muted sm:table-cell">
-                      {formatDate(matter.openedAt)}
+                      {clock.formatDate(matter.openedAt)}
                     </td>
                   </tr>
                 ))}

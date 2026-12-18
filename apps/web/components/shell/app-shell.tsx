@@ -18,8 +18,6 @@ interface ShellActor {
 interface ShellOrganisation {
   id: string;
   name: string;
-  slug: string;
-  timezone: string;
 }
 
 interface AppShellProps {

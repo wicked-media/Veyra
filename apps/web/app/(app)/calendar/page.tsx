@@ -5,49 +5,12 @@ import { AccessDenied } from "@/components/access-denied";
 import { CalendarSection } from "@/components/calendar/calendar-section";
 import { LinkButton } from "@/components/link-button";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
 import { listCalendar, listMatters, listMembers } from "@veyra/core";
 import { PageHeader } from "@veyra/ui";
 
 export const metadata: Metadata = { title: "Calendar" };
-
-function monthWindow(month: string | undefined): {
-  month: string;
-  from: string;
-  to: string;
-  label: string;
-  previous: string;
-  next: string;
-} {
-  const now = new Date();
-  const selected = /^\d{4}-\d{2}$/.test(month ?? "") ? (month as string) : null;
-  const [year, monthNumber] = selected
-    ? selected.split("-").map(Number)
-    : [now.getUTCFullYear(), now.getUTCMonth() + 1];
-  const safeYear = year ?? now.getUTCFullYear();
-  const safeMonth = monthNumber ?? now.getUTCMonth() + 1;
-  const from = `${safeYear}-${String(safeMonth).padStart(2, "0")}-01`;
-  const lastDay = new Date(Date.UTC(safeYear, safeMonth, 0)).getUTCDate();
-  const to = `${safeYear}-${String(safeMonth).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-  const previousDate = new Date(Date.UTC(safeYear, safeMonth - 2, 1));
-  const nextDate = new Date(Date.UTC(safeYear, safeMonth, 1));
-  const monthKey = (date: Date) =>
-    `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-  const label = new Intl.DateTimeFormat("en-AU", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(Date.UTC(safeYear, safeMonth - 1, 1)));
-
-  return {
-    month: `${safeYear}-${String(safeMonth).padStart(2, "0")}`,
-    from,
-    to,
-    label,
-    previous: monthKey(previousDate),
-    next: monthKey(nextDate)
-  };
-}
 
 export default async function CalendarPage({
   searchParams
@@ -60,7 +23,8 @@ export default async function CalendarPage({
   }
 
   const query = await searchParams;
-  const window = monthWindow(query.month);
+  const clock = await getFirmClock();
+  const window = clock.monthWindow(query.month);
   const db = await getDb();
   const [calendar, matters, members] = await Promise.all([
     listCalendar(db, session.actor, { from: window.from, to: window.to, limit: 200 }),
