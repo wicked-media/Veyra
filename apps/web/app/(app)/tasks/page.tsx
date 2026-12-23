@@ -72,11 +72,11 @@ export default async function TasksPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-4">
+      <div className="table-aside-layout">
+        <div className="min-w-0 space-y-4">
           <Card className="p-4">
             <form method="get" action="/tasks" className="flex flex-wrap items-end gap-3">
-              <div className="w-44">
+              <div className="w-60">
                 <label htmlFor="task-status-filter" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
                   Status
                 </label>
@@ -121,7 +121,7 @@ export default async function TasksPage({
           ) : (
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="table-shell">
+                <table className="table-shell table-shell-compact">
                   <thead>
                     <tr>
                       <th>Task</th>
@@ -188,7 +188,7 @@ export default async function TasksPage({
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="max-w-2xl space-y-5">
           {canCreate ? (
             <Card>
               <CardHeader>

@@ -75,8 +75,8 @@ export default async function DocumentsPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
-        <div className="space-y-4">
+      <div className="table-aside-layout">
+        <div className="min-w-0 space-y-4">
           <form method="get" className="flex flex-wrap gap-2">
             <div className="relative min-w-[220px] flex-1">
               <Search
@@ -110,7 +110,7 @@ export default async function DocumentsPage({
         </div>
 
         {canUpload ? (
-          <Card className="h-fit">
+          <Card className="h-fit max-w-2xl">
             <CardHeader>
               <CardTitle>Upload a document</CardTitle>
               <FolderClosed className="size-4 text-teal-600" aria-hidden />
@@ -134,7 +134,7 @@ export default async function DocumentsPage({
             </CardContent>
           </Card>
         ) : (
-          <Card className="h-fit">
+          <Card className="h-fit max-w-2xl">
             <CardHeader>
               <CardTitle>Read-only document access</CardTitle>
             </CardHeader>

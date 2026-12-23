@@ -46,7 +46,7 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenCommand}
-          className="group flex h-9 w-full max-w-sm items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-left text-xs text-faint transition-colors hover:border-line-strong"
+          className="group flex h-9 min-w-0 max-w-sm flex-1 items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-left text-xs text-faint transition-colors hover:border-line-strong"
         >
           <Search className="size-3.5 text-faint group-hover:text-muted" aria-hidden />
           <span className="flex-1 truncate">Search matters, clients and navigation</span>

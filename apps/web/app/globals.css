@@ -157,6 +157,24 @@
     background-color: color-mix(in oklab, var(--canvas) 75%, transparent);
   }
 
+  .table-shell-compact thead th,
+  .table-shell-compact tbody td {
+    padding-inline: 12px;
+  }
+
+  .table-aside-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* The 1440px shell fits a wide register and a 400px side form from here. */
+  @media (min-width: 1720px) {
+    .table-aside-layout {
+      grid-template-columns: minmax(0, 1fr) 400px;
+    }
+  }
+
   .kbd {
     display: inline-flex;
     align-items: center;

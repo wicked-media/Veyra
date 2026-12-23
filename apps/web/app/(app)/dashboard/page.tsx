@@ -112,8 +112,8 @@ export default async function DashboardPage({
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Active matters</CardTitle>
@@ -217,7 +217,7 @@ export default async function DashboardPage({
           </Card>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {canReadTasks ? (
             <Card>
               <CardHeader>
