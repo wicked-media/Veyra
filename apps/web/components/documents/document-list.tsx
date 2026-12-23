@@ -9,6 +9,7 @@ import type { DocumentSummary } from "@veyra/core";
 import { archiveDocumentAction } from "@/lib/actions/documents";
 import { getFirmClock } from "@/lib/firm-clock";
 import { DocumentUploadForm } from "./document-upload-form";
+import { NewVersionDialog } from "./new-version-dialog";
 
 function scanTone(status: DocumentSummary["scanStatus"]): "teal" | "amber" | "red" {
   if (status === "clean") return "teal";
@@ -48,7 +49,7 @@ export async function DocumentList({
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <table className="table-shell">
+          <table className="table-shell table-shell-compact">
             <thead>
               <tr>
                 <th>Document</th>
@@ -97,7 +98,9 @@ export async function DocumentList({
                       {DOCUMENT_SCAN_STATUS_LABELS[document.scanStatus]}
                     </Badge>
                   </td>
-                  <td className="hidden text-muted lg:table-cell">{clock.formatDate(document.updatedAt)}</td>
+                  <td className="hidden whitespace-nowrap text-muted lg:table-cell">
+                    {clock.formatDate(document.updatedAt)}
+                  </td>
                   <td>
                     <div className="flex flex-wrap items-center justify-end gap-2">
                       {document.scanStatus === "clean" ? (
@@ -112,24 +115,19 @@ export async function DocumentList({
                         <span className="text-[10px] text-warning">Quarantined</span>
                       )}
                       {document.status === "active" ? (
-                        <details className="relative">
-                          <summary className="cursor-pointer list-none rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted hover:bg-canvas hover:text-ink">
-                            New version
-                          </summary>
-                          <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-line bg-surface p-4 text-left shadow-xl">
-                            <DocumentUploadForm
-                              matterId={document.matterId}
-                              returnTo={returnTo}
-                              mode="version"
-                              document={{
-                                id: document.id,
-                                title: document.title,
-                                description: document.description,
-                                category: document.category
-                              }}
-                            />
-                          </div>
-                        </details>
+                        <NewVersionDialog documentTitle={document.title}>
+                          <DocumentUploadForm
+                            matterId={document.matterId}
+                            returnTo={returnTo}
+                            mode="version"
+                            document={{
+                              id: document.id,
+                              title: document.title,
+                              description: document.description,
+                              category: document.category
+                            }}
+                          />
+                        </NewVersionDialog>
                       ) : null}
                       {canManage && document.status === "active" ? (
                         <form action={archiveDocumentAction}>

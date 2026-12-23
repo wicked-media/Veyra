@@ -46,29 +46,31 @@ export default async function MembersPage({
         <PageHeader eyebrow="Administration" title="Members" description="Your firm's people and their access." />
         <AccessDenied description="User management is restricted to firm owners and administrators. You can still see the team below." />
         <Card className="overflow-hidden">
-          <table className="table-shell">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Role</th>
-                <th className="hidden md:table-cell">Title</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr key={member.membershipId}>
-                  <td>
-                    <p className="text-[12.5px] font-medium text-ink">{member.name}</p>
-                    <p className="text-[11px] text-faint">{member.email}</p>
-                  </td>
-                  <td>
-                    <Badge>{ROLE_LABELS[member.role]}</Badge>
-                  </td>
-                  <td className="hidden text-muted md:table-cell">{member.title ?? "—"}</td>
+          <div className="relative overflow-x-auto">
+            <table className="table-shell">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th className="hidden md:table-cell">Title</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {members.map((member) => (
+                  <tr key={member.membershipId}>
+                    <td>
+                      <p className="text-[12.5px] font-medium text-ink">{member.name}</p>
+                      <p className="text-[11px] text-faint">{member.email}</p>
+                    </td>
+                    <td>
+                      <Badge>{ROLE_LABELS[member.role]}</Badge>
+                    </td>
+                    <td className="hidden text-muted md:table-cell">{member.title ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Card>
       </div>
     );
@@ -93,13 +95,13 @@ export default async function MembersPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
-        <Card className="overflow-hidden">
+      <div className="table-aside-layout">
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle>Firm members</CardTitle>
             <span className="text-[11px] text-faint">{members.length} people</span>
           </CardHeader>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="table-shell">
               <thead>
                 <tr>
@@ -179,7 +181,7 @@ export default async function MembersPage({
           </div>
         </Card>
 
-        <div className="space-y-5">
+        <div className="max-w-2xl space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Add a member</CardTitle>

@@ -16,7 +16,7 @@ export function DocumentsChapter({
   canUploadDocuments: boolean;
 }) {
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
+    <div className="table-aside-layout">
       <div className="min-w-0">
         <DocumentList
           documents={documents}
@@ -26,7 +26,7 @@ export function DocumentsChapter({
         />
       </div>
       {canUploadDocuments ? (
-        <Card className="h-fit">
+        <Card className="h-fit max-w-2xl">
           <CardHeader>
             <CardTitle>Add a document</CardTitle>
             <FolderClosed className="size-4 text-teal-600" aria-hidden />
