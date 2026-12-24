@@ -1,13 +1,10 @@
-import { getOrganisation } from "@veyra/core";
 import { AppShell } from "@/components/shell/app-shell";
-import { getDb } from "@/lib/db";
-import { requireAppSession } from "@/lib/session";
+import { getFirmContext } from "@/lib/firm-clock";
 
 export default async function AuthenticatedLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await requireAppSession();
-  const organisation = await getOrganisation(await getDb(), session.actor);
+  const { session, organisation } = await getFirmContext();
 
   return (
     <AppShell
@@ -19,9 +16,7 @@ export default async function AuthenticatedLayout({
       }}
       organisation={{
         id: organisation.id,
-        name: organisation.name,
-        slug: organisation.slug,
-        timezone: organisation.timezone
+        name: organisation.name
       }}
       memberships={session.memberships}
     >

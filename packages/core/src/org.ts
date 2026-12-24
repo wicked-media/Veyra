@@ -12,6 +12,7 @@ import {
 import { assertPermission, visibleMatterCondition } from "./access";
 import { recordAudit } from "./audit";
 import { conflict, forbidden, notFound, validation } from "./errors";
+import { isValidTimeZone } from "./time";
 import type { Actor, DbExecutor } from "./types";
 
 export interface OrganisationProfile {
@@ -270,9 +271,7 @@ export async function updateOrganisationSettings(
 ): Promise<void> {
   assertPermission(actor, "org:manage");
 
-  try {
-    new Intl.DateTimeFormat("en-AU", { timeZone: input.timezone }).format(new Date());
-  } catch {
+  if (!isValidTimeZone(input.timezone)) {
     throw validation("Choose a valid IANA time zone");
   }
 

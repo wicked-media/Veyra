@@ -1,22 +1,17 @@
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import type {
-  MatterRole,
   MatterStatus,
   MatterSummary,
-  PracticeArea,
-  TaskSummary
+  PracticeArea
 } from "@veyra/contracts";
-import { hasPermission } from "@veyra/auth";
 import type { VeyraDb } from "@veyra/database";
 import {
-  auditEvents,
   clients,
   matterMembers,
   matterSequences,
   matters,
   matterParties,
   organisations,
-  tasks,
   users
 } from "@veyra/database";
 import {
@@ -27,6 +22,7 @@ import {
 } from "./access";
 import { recordAudit } from "./audit";
 import { conflict, notFound } from "./errors";
+import { yearInTimeZone } from "./time";
 import type { Actor, DbExecutor } from "./types";
 
 export interface MatterListFilters {
@@ -35,30 +31,6 @@ export interface MatterListFilters {
   practiceArea?: PracticeArea;
   clientId?: string;
   limit?: number;
-}
-
-export interface MatterDetail {
-  id: string;
-  matterNumber: string;
-  title: string;
-  description: string | null;
-  practiceArea: PracticeArea;
-  matterType: string | null;
-  status: MatterStatus;
-  stage: string | null;
-  restricted: boolean;
-  responsibleUserId: string;
-  openedAt: string;
-  closedAt: string | null;
-  updatedAt: string;
-}
-
-export interface MatterTeamMember {
-  userId: string;
-  name: string;
-  email: string;
-  role: string;
-  matterRole: MatterRole;
 }
 
 export interface MatterParty {
@@ -71,33 +43,6 @@ export interface MatterParty {
   notes: string | null;
 }
 
-export interface MatterActivityItem {
-  id: number;
-  action: string;
-  actorName: string | null;
-  metadata: Record<string, unknown>;
-  createdAt: string;
-}
-
-export interface MatterWorkspace {
-  matter: MatterDetail;
-  client: { id: string; displayName: string; type: string; riskRating: string };
-  responsible: { userId: string; name: string; email: string };
-  members: MatterTeamMember[];
-  parties: MatterParty[];
-  tasks: TaskSummary[];
-  activity: MatterActivityItem[];
-  permissions: {
-    canUpdate: boolean;
-    canClose: boolean;
-    canReopen: boolean;
-    canManageAccess: boolean;
-    canReadFinancials: boolean;
-    canViewTasks: boolean;
-    canCreateTasks: boolean;
-  };
-}
-
 export interface CreateMatterResult {
   id: string;
   matterNumber: string;
@@ -105,14 +50,6 @@ export interface CreateMatterResult {
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, "\\$&");
-}
-
-function yearInTimezone(timeZone: string, now = new Date()): number {
-  try {
-    return Number(new Intl.DateTimeFormat("en-AU", { timeZone, year: "numeric" }).format(now));
-  } catch {
-    return now.getUTCFullYear();
-  }
 }
 
 export async function listMatters(
@@ -173,143 +110,6 @@ export async function listMatters(
   }));
 }
 
-export async function getMatterWorkspace(
-  db: DbExecutor,
-  actor: Actor,
-  matterId: string
-): Promise<MatterWorkspace> {
-  const matter = await requireMatterAccess(db, actor, matterId, "matter:read");
-
-  const clientRows = await db
-    .select({
-      id: clients.id,
-      displayName: clients.displayName,
-      type: clients.type,
-      riskRating: clients.riskRating
-    })
-    .from(clients)
-    .where(and(eq(clients.id, matter.clientId), eq(clients.organisationId, actor.organisationId)))
-    .limit(1);
-  const client = clientRows[0];
-  if (!client) throw notFound("Client not found");
-
-  const responsibleRows = await db
-    .select({ userId: users.id, name: users.name, email: users.email })
-    .from(users)
-    .where(eq(users.id, matter.responsibleUserId))
-    .limit(1);
-  const responsible = responsibleRows[0];
-  if (!responsible) throw notFound("Responsible solicitor not found");
-
-  const teamRows = await db
-    .select({
-      userId: users.id,
-      name: users.name,
-      email: users.email,
-      role: matterMembers.role,
-      membershipRole: sql<string>`(select role from memberships where memberships.user_id = ${users.id} and memberships.organisation_id = ${actor.organisationId} limit 1)`
-    })
-    .from(matterMembers)
-    .innerJoin(users, eq(users.id, matterMembers.userId))
-    .where(eq(matterMembers.matterId, matter.id))
-    .orderBy(asc(matterMembers.createdAt));
-
-  const partyRows = await db
-    .select({
-      id: matterParties.id,
-      name: matterParties.name,
-      role: matterParties.role,
-      organisation: matterParties.organisation,
-      email: matterParties.email,
-      phone: matterParties.phone,
-      notes: matterParties.notes
-    })
-    .from(matterParties)
-    .where(eq(matterParties.matterId, matter.id))
-    .orderBy(asc(matterParties.createdAt));
-
-  const canViewTasks = hasPermission(actor.role, "task:read");
-  const taskRows = canViewTasks
-    ? await db
-        .select({
-          id: tasks.id,
-          title: tasks.title,
-          status: tasks.status,
-          priority: tasks.priority,
-          dueOn: tasks.dueOn,
-          matterId: tasks.matterId,
-          matterNumber: matters.matterNumber,
-          matterTitle: matters.title,
-          assigneeName: users.name,
-          assigneeUserId: tasks.assigneeUserId
-        })
-        .from(tasks)
-        .leftJoin(matters, eq(matters.id, tasks.matterId))
-        .leftJoin(users, eq(users.id, tasks.assigneeUserId))
-        .where(and(eq(tasks.matterId, matter.id), eq(tasks.organisationId, actor.organisationId)))
-        .orderBy(asc(tasks.status), asc(tasks.dueOn), desc(tasks.createdAt))
-    : [];
-
-  const activityRows = await db
-    .select({
-      id: auditEvents.id,
-      action: auditEvents.action,
-      actorName: users.name,
-      metadata: auditEvents.metadata,
-      createdAt: auditEvents.createdAt
-    })
-    .from(auditEvents)
-    .leftJoin(users, eq(users.id, auditEvents.actorUserId))
-    .where(and(eq(auditEvents.matterId, matter.id), eq(auditEvents.organisationId, actor.organisationId)))
-    .orderBy(desc(auditEvents.createdAt))
-    .limit(30);
-
-  return {
-    matter: {
-      id: matter.id,
-      matterNumber: matter.matterNumber,
-      title: matter.title,
-      description: matter.description,
-      practiceArea: matter.practiceArea,
-      matterType: matter.matterType,
-      status: matter.status,
-      stage: matter.stage,
-      restricted: matter.restricted,
-      responsibleUserId: matter.responsibleUserId,
-      openedAt: matter.openedAt.toISOString(),
-      closedAt: matter.closedAt?.toISOString() ?? null,
-      updatedAt: matter.updatedAt.toISOString()
-    },
-    client,
-    responsible,
-    members: teamRows.map((row) => ({
-      userId: row.userId,
-      name: row.name,
-      email: row.email,
-      role: row.membershipRole,
-      matterRole: row.role
-    })),
-    parties: partyRows,
-    tasks: taskRows,
-    activity: activityRows.map((row) => ({
-      id: row.id,
-      action: row.action,
-      actorName: row.actorName,
-      metadata: row.metadata,
-      createdAt: row.createdAt.toISOString()
-    })),
-    permissions: {
-      canUpdate: hasPermission(actor.role, "matter:update"),
-      canClose: hasPermission(actor.role, "matter:close"),
-      canReopen: hasPermission(actor.role, "matter:reopen"),
-      canManageAccess: hasPermission(actor.role, "matter:manage_access"),
-      canReadFinancials: hasPermission(actor.role, "matter:read_financials"),
-      canViewTasks,
-      canCreateTasks: hasPermission(actor.role, "task:create")
-    }
-  };
-}
-
 export async function createMatter(
   db: VeyraDb,
   actor: Actor,
@@ -346,7 +146,7 @@ export async function createMatter(
   const organisation = organisationRows[0];
   if (!organisation) throw notFound("Firm not found");
 
-  const year = yearInTimezone(organisation.timezone);
+  const year = yearInTimeZone(new Date(), organisation.timezone);
 
   return db.transaction(async (tx) => {
     const sequenceRows = await tx

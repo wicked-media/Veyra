@@ -13,8 +13,8 @@ import {
 } from "@veyra/ui";
 import { listMatters, listMembers, listTasks } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { dueLabel, todayIsoDate } from "@/lib/format";
 import { AccessDenied } from "@/components/access-denied";
 import { TaskForm } from "@/components/forms/task-form";
 import { TaskCompleteForm } from "@/components/task-complete-form";
@@ -39,6 +39,7 @@ export default async function TasksPage({
 
   const query = await searchParams;
   const db = await getDb();
+  const clock = await getFirmClock();
   const statusOptions = ["open", "todo", "in_progress", "done", "all"] as const;
   const status = statusOptions.includes((query.status ?? "open") as (typeof statusOptions)[number])
     ? ((query.status ?? "open") as (typeof statusOptions)[number])
@@ -52,7 +53,7 @@ export default async function TasksPage({
   ]);
 
   const canCreate = session.actor.permissions.includes("task:create");
-  const today = todayIsoDate();
+  const today = clock.todayIsoDate();
 
   return (
     <div className="space-y-6">
@@ -71,11 +72,11 @@ export default async function TasksPage({
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-4">
+      <div className="table-aside-layout">
+        <div className="min-w-0 space-y-4">
           <Card className="p-4">
             <form method="get" action="/tasks" className="flex flex-wrap items-end gap-3">
-              <div className="w-44">
+              <div className="w-60">
                 <label htmlFor="task-status-filter" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
                   Status
                 </label>
@@ -120,7 +121,7 @@ export default async function TasksPage({
           ) : (
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="table-shell">
+                <table className="table-shell table-shell-compact">
                   <thead>
                     <tr>
                       <th>Task</th>
@@ -134,7 +135,7 @@ export default async function TasksPage({
                   </thead>
                   <tbody>
                     {tasks.map((task) => {
-                      const due = dueLabel(task.dueOn, today);
+                      const due = clock.dueLabel(task.dueOn, today);
                       return (
                         <tr key={task.id}>
                           <td className="max-w-64">
@@ -187,7 +188,7 @@ export default async function TasksPage({
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="max-w-2xl space-y-5">
           {canCreate ? (
             <Card>
               <CardHeader>

@@ -45,6 +45,7 @@ Secrets go in `.env`, which is untracked. Do not commit them.
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm test:e2e
 pnpm build
 pnpm verify
 pnpm db:generate     # after schema changes; review the SQL
@@ -89,3 +90,12 @@ DATABASE_URL=... pnpm dev
 Tests create in-memory PGlite databases and apply the real migrations, including the audit triggers.
 They run in forked processes, so `pnpm test` is safe alongside a running dev server with a different
 database. Do not point tests at a shared PostgreSQL database; they create and mutate data.
+
+`pnpm test:e2e` runs the Playwright browser suite against its own dev server on port 3100 with an
+isolated data directory in `.data/e2e` (PGlite database in `.data/e2e/database` and uploaded files in
+`.data/e2e/documents`, deleted and re-seeded on each run) and a separate Next.js output directory, so
+it can run beside `pnpm dev`. Install Chromium once with
+`pnpm exec playwright install chromium`. Set `PLAYWRIGHT_LAUNCH_ARGS=--no-sandbox` in containers without
+a Chromium sandbox. The suite covers layout in light and dark themes, matter chapter switching,
+the New version upload, firm-clock dates, Priya's read-only Members view and the owner's member
+management controls. CI runs the same suite in the `Playwright browser tests` job.

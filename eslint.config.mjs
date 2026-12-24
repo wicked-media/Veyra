@@ -6,6 +6,9 @@ export default tseslint.config(
     ignores: [
       "**/node_modules/**",
       "**/.next/**",
+      "**/.next-e2e/**",
+      "**/test-results/**",
+      "**/playwright-report/**",
       "**/migrations/**",
       "**/next-env.d.ts",
       "**/*.config.*",

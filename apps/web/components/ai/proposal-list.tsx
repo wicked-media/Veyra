@@ -34,7 +34,7 @@ export function AiProposalList({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {proposals.map((proposal) => {
         const isOwnProposal = proposal.proposedBy === currentUserId;
         return (
@@ -68,7 +68,7 @@ export function AiProposalList({
                   </p>
                 ) : canApprove ? (
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <form action={approveAiProposalAction} className="space-y-2">
+                    <form action={approveAiProposalAction} className="min-w-0 space-y-2">
                       <input type="hidden" name="proposalId" value={proposal.id} />
                       <input type="hidden" name="returnTo" value={returnTo} />
                       <Input name="note" maxLength={1000} placeholder="Optional approval note" className="h-8 text-xs" />
@@ -77,7 +77,7 @@ export function AiProposalList({
                       </Button>
                     </form>
                     {canReject ? (
-                      <form action={rejectAiProposalAction} className="space-y-2">
+                      <form action={rejectAiProposalAction} className="min-w-0 space-y-2">
                         <input type="hidden" name="proposalId" value={proposal.id} />
                         <input type="hidden" name="returnTo" value={returnTo} />
                         <Input name="note" maxLength={1000} placeholder="Optional rejection note" className="h-8 text-xs" />
