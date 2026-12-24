@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,13 +7,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const webDir = path.join(root, "apps", "web");
 const nextBin = path.join(webDir, "node_modules", "next", "dist", "bin", "next");
 const port = process.env.VEYRA_E2E_PORT ?? "3100";
-const dbDir = path.join(root, ".data", "e2e");
+const dataDir = path.join(root, ".data", "e2e");
+const dbDir = path.join(dataDir, "database");
+const documentDir = path.join(dataDir, "documents");
 
-rmSync(dbDir, { recursive: true, force: true });
+rmSync(dataDir, { recursive: true, force: true });
+mkdirSync(dataDir, { recursive: true });
 
 const env = {
   ...process.env,
   VEYRA_DB_DIR: dbDir,
+  VEYRA_DOCUMENT_DIR: documentDir,
   VEYRA_AUTH_MODE: "local",
   VEYRA_AUTO_SEED: "true",
   VEYRA_DIST_DIR: ".next-e2e",

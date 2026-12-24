@@ -65,6 +65,12 @@ test.describe("matter workspace chapters", () => {
       await expect(
         page.getByRole("heading", { name: chapter.marker, exact: true })
       ).toBeVisible();
+      if (chapter.key === "documents") {
+        await expect(page.getByRole("heading", { name: "Add a document" })).toBeVisible();
+        await expect(
+          page.getByRole("button", { name: `New version of ${LEASE_DOCUMENT_TITLE}` })
+        ).toBeVisible();
+      }
       await expectNoOverflow(page);
     }
 
@@ -197,6 +203,23 @@ test.describe("firm clock dates", () => {
     await waitForFonts(page);
     await expectTheme(page, testInfo.project.use.colorScheme === "dark");
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("owner Members view", () => {
+  test("shows member management controls", async ({ page }) => {
+    await page.goto("/admin/members");
+    await expect(page.getByRole("heading", { level: 1, name: "Members" })).toBeVisible();
+    await expect(
+      page.getByText(
+        "User management is restricted to firm owners and administrators. You can still see the team below.",
+        { exact: true }
+      )
+    ).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Add a member" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Change role" })).toBeVisible();
+    await expect(page.getByLabel(/^Role for /).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save" }).first()).toBeVisible();
   });
 });
 

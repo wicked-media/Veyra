@@ -17,12 +17,13 @@ pnpm exec playwright install chromium   # once per machine
 pnpm test:e2e
 ```
 
-The suite starts its own Next.js dev server on port 3100 with an isolated PGlite database in
+The suite starts its own Next.js dev server on port 3100 with an isolated data directory in
 `.data/e2e` (deleted and re-seeded on every run) and a separate output directory, so it can run
-beside `pnpm dev`. It signs in once as the synthetic demo owner and once as the synthetic
-paralegal Priya, then reuses those sessions across the four viewport/theme projects. It never
-touches `.data/pglite` or a `DATABASE_URL` database. The upload check adds a new version of a
-seeded document, so each run uses the fresh database.
+beside `pnpm dev`. The data directory holds the PGlite database in `.data/e2e/database` and
+uploaded files in `.data/e2e/documents`. It signs in once as the synthetic demo owner and once as
+the synthetic paralegal Priya, then reuses those sessions across the four viewport/theme projects.
+It never touches `.data/pglite`, `.data/documents` or a `DATABASE_URL` database. The upload check
+adds a new version of a seeded document, so each run uses the fresh database.
 
 Environment overrides:
 
@@ -34,7 +35,7 @@ Environment overrides:
 
 `.github/workflows/ci.yml` runs the suite in the `Playwright browser tests` job on
 `ubuntu-latest`. The job installs Chromium with `pnpm exec playwright install --with-deps chromium`
-and runs `pnpm test:e2e`.
+and runs `pnpm test:e2e`. On failure, it uploads `test-results` (traces and screenshots).
 
 ## Coverage
 
@@ -48,7 +49,8 @@ and runs `pnpm test:e2e`.
   confirms the version number and count increase.
 - Firm clock: dashboard greeting and long date, and the matter Opened date, match the organisation
   timezone while the browser uses a different timezone.
-- Priya read-only Members: shows the team table and hides invite, role and save controls.
+- Priya read-only Members: shows the team table and hides invite, role and save controls; the
+owner view still shows those controls.
 
 The wider Stage 3 list is still planned:
 
