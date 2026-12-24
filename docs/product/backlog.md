@@ -7,7 +7,6 @@ is considered done. Items marked **now** are the recommended next assignment.
 
 | Priority | Item | Acceptance |
 | --- | --- | --- |
-| P1 | Matter access management UI | Add/remove team members, apply/remove walls, reason required, audit event; server checks |
 | P1 | Conflict-check record | Record parties searched, decision, reviewer, time; human decision only; matter link |
 | P1 | Matter close/reopen checklist | Required checklist before close, reopen permission, audit; tests |
 | P1 | Client duplicate detection | Normalised name/email/phone matching, review screen, no auto-merge |

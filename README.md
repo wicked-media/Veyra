@@ -21,7 +21,7 @@ validation — trust accounting inside one secure, permission-aware platform.
 | Firm tenancy and settings | Working | Organisations, matter numbering, time zone, financial year, offices and departments in the data model |
 | Authentication | Working foundation | Production-only OIDC authorization code + PKCE, JWKS/ID-token verification, verified-email and MFA claim policy; local passwords are development-only |
 | Roles and permissions | Working | Six roles, 41 fine-grained permissions, shared server/UI catalogue |
-| Ethical walls and restricted matters | Working | Matter-level team access, deny-list walls, 404 instead of disclosure |
+| Ethical walls and restricted matters | Working | Matter-level team access, deny-list walls, 404 instead of disclosure, and audited team and wall management on the matter page |
 | Audit | Working | Append-only audit table with database triggers; permission- and visibility-filtered viewer |
 | Clients | Working | Individual and organisation records, contacts, addresses, risk rating, notes, activity |
 | Matters | Working | Workspace, teams, parties, numbering, stages, status, tasks, activity, access-aware lists |

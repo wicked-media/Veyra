@@ -59,7 +59,14 @@ export async function MatterWorkspaceView({
 
       <MatterTabs matterId={matter.id} tabs={tabs} activeTab={tab} />
 
-      {tab === "overview" ? <OverviewChapter workspace={workspace} clock={clock} /> : null}
+      {tab === "overview" ? (
+        <OverviewChapter
+          workspace={workspace}
+          clock={clock}
+          currentUserId={currentUserId}
+          accessManagement={chapter.accessManagement}
+        />
+      ) : null}
 
       {tab === "parties" ? <PartiesChapter parties={workspace.parties} /> : null}
 

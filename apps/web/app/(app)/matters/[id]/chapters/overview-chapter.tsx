@@ -1,19 +1,43 @@
 import Link from "next/link";
 import { Landmark, Users } from "lucide-react";
 import type { MatterStatus } from "@veyra/contracts";
-import type { FirmClock, MatterWorkspace } from "@veyra/core";
+import type { FirmClock, MatterAccessManagement, MatterWorkspace } from "@veyra/core";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select } from "@veyra/ui";
 import { MatterStatusBadge } from "@/components/status-badge";
+import {
+  EthicalWallsManager,
+  MatterTeamManager
+} from "@/components/matters/matter-access-managers";
 import { updateMatterStatusAction } from "@/lib/actions/matters";
 
 export function OverviewChapter({
   workspace,
-  clock
+  clock,
+  currentUserId,
+  accessManagement
 }: {
   workspace: MatterWorkspace;
   clock: FirmClock;
+  currentUserId: string;
+  accessManagement: MatterAccessManagement | null;
 }) {
   const { matter, client, members, parties, permissions } = workspace;
+  const walls = accessManagement?.walls ?? [];
+  const firmMembers = accessManagement?.firmMembers ?? [];
+  const walledUserIds = walls.map((wall) => wall.userId);
+  const walled = new Set(walledUserIds);
+  const wallCandidates = permissions.canManageAccess
+    ? firmMembers.filter(
+        (member) => member.userId !== currentUserId && !walled.has(member.userId)
+      )
+    : [];
+  const wallsForView = walls.map((wall) => ({
+    id: wall.id,
+    name: wall.name,
+    email: wall.email,
+    reason: wall.reason,
+    appliedOn: clock.formatDate(wall.createdAt)
+  }));
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
@@ -56,18 +80,34 @@ export function OverviewChapter({
             <CardTitle>Matter team</CardTitle>
             <span className="text-[11px] text-faint">{members.length} members</span>
           </CardHeader>
-          <CardContent className="space-y-2.5">
-            {members.map((member) => (
-              <div key={member.userId} className="flex items-center justify-between gap-3 rounded-2xl border border-line/70 bg-canvas/30 px-3.5 py-2.5 transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface">
-                <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-medium text-ink">{member.name}</p>
-                  <p className="truncate text-[11px] text-faint">{member.email}</p>
-                </div>
-                <Badge tone={member.matterRole === "lead" ? "teal" : "neutral"}>
-                  {member.matterRole === "lead" ? "Matter lead" : member.matterRole}
-                </Badge>
-              </div>
-            ))}
+          <CardContent>
+            <MatterTeamManager
+              matterId={matter.id}
+              members={members}
+              firmMembers={firmMembers}
+              currentUserId={currentUserId}
+              responsibleUserId={matter.responsibleUserId}
+              walledUserIds={walledUserIds}
+              restricted={matter.restricted}
+              canManage={permissions.canManageAccess}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Ethical walls</CardTitle>
+            <span className="text-[11px] text-faint">
+              {permissions.canManageAccess ? `${walls.length} active` : "Managers only"}
+            </span>
+          </CardHeader>
+          <CardContent>
+            <EthicalWallsManager
+              matterId={matter.id}
+              walls={wallsForView}
+              candidates={wallCandidates}
+              canManage={permissions.canManageAccess}
+            />
           </CardContent>
         </Card>
 
@@ -154,12 +194,11 @@ export function OverviewChapter({
               <Landmark className="mt-0.5 size-3.5 shrink-0 text-teal-600" aria-hidden />
               <p>Ethical walls override team membership and are enforced on every read and write.</p>
             </div>
-            {permissions.canManageAccess ? (
-              <p className="rounded-md border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
-                Team and wall management UI arrives in Stage 2; the controls are already enforced
-                server-side.
-              </p>
-            ) : null}
+            <p className="rounded-md border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
+              {permissions.canManageAccess
+                ? "Changes to the team and ethical walls are recorded in the audit trail."
+                : "Only owners, administrators and principals can change the matter team or ethical walls."}
+            </p>
           </CardContent>
         </Card>
 

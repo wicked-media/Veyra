@@ -4,6 +4,7 @@ import type {
   MatterStatus,
   MatterSummary,
   PracticeArea,
+  Role,
   TaskSummary
 } from "@veyra/contracts";
 import { hasPermission } from "@veyra/auth";
@@ -15,6 +16,8 @@ import {
   matterMembers,
   matterParties,
   matters,
+  matterWalls,
+  memberships,
   tasks,
   users
 } from "@veyra/database";
@@ -49,6 +52,22 @@ export interface MatterTeamMember {
   email: string;
   role: string;
   matterRole: MatterRole;
+}
+
+export interface MatterAccessMember {
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+export interface MatterWallSummary {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  reason: string | null;
+  createdAt: string;
 }
 
 export interface MatterActivityItem {
@@ -266,6 +285,61 @@ export async function loadMatterConnectedRecords(
     tasks: taskRows,
     activity,
     canViewTasks
+  };
+}
+
+export interface MatterAccessManagement {
+  walls: MatterWallSummary[];
+  firmMembers: MatterAccessMember[];
+}
+
+export async function getMatterAccessManagement(
+  db: DbExecutor,
+  actor: Actor,
+  matterId: string
+): Promise<MatterAccessManagement> {
+  await requireMatterAccess(db, actor, matterId, "matter:manage_access");
+  const [wallRows, memberRows] = await Promise.all([
+    db
+      .select({
+        id: matterWalls.id,
+        userId: matterWalls.userId,
+        name: users.name,
+        email: users.email,
+        reason: matterWalls.reason,
+        createdAt: matterWalls.createdAt
+      })
+      .from(matterWalls)
+      .innerJoin(users, eq(users.id, matterWalls.userId))
+      .where(
+        and(
+          eq(matterWalls.matterId, matterId),
+          eq(matterWalls.organisationId, actor.organisationId)
+        )
+      )
+      .orderBy(desc(matterWalls.createdAt)),
+    db
+      .select({
+        userId: users.id,
+        name: users.name,
+        email: users.email,
+        role: memberships.role
+      })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(
+        and(
+          eq(memberships.organisationId, actor.organisationId),
+          eq(memberships.status, "active"),
+          eq(users.isActive, true)
+        )
+      )
+      .orderBy(asc(users.name))
+  ]);
+
+  return {
+    walls: wallRows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+    firmMembers: memberRows
   };
 }
 

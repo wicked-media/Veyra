@@ -6,6 +6,9 @@ the active theme, no horizontal overflow and no console or page errors. The work
 cover:
 
 - Matter workspace chapter switching across all eight chapters of the seeded lease matter.
+- Matter access management: add and remove a team member, apply and remove an ethical wall with a
+  reason, confirm the walled administrator sees the not-found page and API response, and check the
+  audit events in the Activity chapter. Priya sees no access controls.
 - The New version dialog and file upload on a seeded document.
 - Firm-clock dates and greeting in `Australia/Sydney` while the browser runs in another timezone.
 - Priya's read-only Members view: team list visible, management controls absent.
@@ -20,8 +23,8 @@ pnpm test:e2e
 The suite starts its own Next.js dev server on port 3100 with an isolated data directory in
 `.data/e2e` (deleted and re-seeded on every run) and a separate output directory, so it can run
 beside `pnpm dev`. The data directory holds the PGlite database in `.data/e2e/database` and
-uploaded files in `.data/e2e/documents`. It signs in once as the synthetic demo owner and once as
-the synthetic paralegal Priya, then reuses those sessions across the four viewport/theme projects.
+uploaded files in `.data/e2e/documents`. It signs in as the synthetic demo owner, Priya and Sophie,
+then reuses those sessions across the four viewport/theme projects.
 It never touches `.data/pglite`, `.data/documents` or a `DATABASE_URL` database. The upload check
 adds a new version of a seeded document, so each run uses the fresh database.
 
@@ -45,6 +48,9 @@ and runs `pnpm test:e2e`. On failure, it uploads `test-results` (traces and scre
 - Theme toggle: switches the theme and stores the choice.
 - Matter chapters: Overview, Parties, Tasks, Documents, Calendar, Activity, Billing and AI
   assistant, with URL, active tab and content checks.
+- Matter access: owner adds and removes a team member, applies and removes an ethical wall with a
+  reason, a separate administrator session sees the not-found page and API 404 while walled, and the
+  Activity chapter shows the audit events. Priya's read-only check hides the controls.
 - New version upload: opens the modal dialog, checks it fits the viewport, uploads a text file and
   confirms the version number and count increase.
 - Firm clock: dashboard greeting and long date, and the matter Opened date, match the organisation
@@ -57,7 +63,7 @@ The wider Stage 3 list is still planned:
 1. Forced password change and sign-out.
 2. Permission-aware navigation and direct-URL denial.
 3. Matter creation, team visibility and restricted-matter 404s.
-4. Ethical-wall denial through search, tasks and audit views.
+4. Ethical-wall denial through search, tasks and audit views across the browser flows.
 5. Keyboard navigation and command palette.
 6. Accessibility checks on primary flows.
 

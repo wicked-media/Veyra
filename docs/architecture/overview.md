@@ -143,7 +143,12 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
   the header, tabs and error banner; each tab renders one chapter module from
   `apps/web/app/(app)/matters/[id]/chapters/`. The route only resolves the session and renders the
   shell. Chapter data loads only for the active, permitted tab, and the calendar assignee list
-  depends on calendar permission, not task permission.
+  depends on calendar permission, not task permission. On the Overview chapter, users with
+  `matter:manage_access` can add or remove matter team members and apply or remove ethical walls
+  with a required reason. Each change writes an audit event in the same transaction. Wall details
+  and the firm member picker load only when a manager opens the Overview chapter, so the general
+  workspace payload stays narrow. Walls still deny access even when the target remains on the
+  team.
 
 ## 9. Failure and security posture
 
