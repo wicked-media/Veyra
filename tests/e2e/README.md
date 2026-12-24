@@ -63,7 +63,7 @@ The wider Stage 3 list is still planned:
 1. Forced password change and sign-out.
 2. Permission-aware navigation and direct-URL denial.
 3. Matter creation, team visibility and restricted-matter 404s.
-4. Ethical-wall denial through search, tasks and audit views across the browser flows.
+4. Ethical-wall denial through search, tasks and audit views.
 5. Keyboard navigation and command palette.
 6. Accessibility checks on primary flows.
 

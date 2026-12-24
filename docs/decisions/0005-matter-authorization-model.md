@@ -30,6 +30,6 @@ only narrow access.
 
 - Owners/admins cannot bypass walls; this is deliberate and tested.
 - New matter-scoped features must reuse the choke point, adding review burden but preventing drift.
-- Matter teams are required for restricted matters; future UI must make access management explicit.
+- Matter teams are required for restricted matters; the Overview chapter exposes explicit, audited team and ethical-wall management.
 - A support/break-glass process must be separately designed, time-bound and audited — never a silent
   bypass.
