@@ -50,7 +50,7 @@ The demo seed only runs outside production and only against an empty local datab
 
 ## Stack
 
-- **Application:** Next.js 15 App Router, React 19, strict TypeScript, Tailwind CSS v4
+- **Application:** Next.js 16 App Router (Turbopack), React 19, strict TypeScript, Tailwind CSS v4
 - **Data:** PostgreSQL, Drizzle ORM, SQL migrations; embedded PGlite for local development and tests
 - **API:** REST under `/api/v1`, OpenAPI 3.1; transport-neutral handler that can later move to a dedicated service
 - **Auth:** production OIDC + MFA; local credentials adapter is development-only
