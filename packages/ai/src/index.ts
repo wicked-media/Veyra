@@ -127,9 +127,11 @@ export interface AiExecutionContext {
   userId: string;
   organisationId: string;
   permissions: readonly string[];
-  matterId: string | null;
-  /** Resolved by the caller through the same matter-access gate as the UI. */
-  matterAccessGranted: boolean;
+  /**
+   * The matter row returned by the visibility gate. Passing the resolved row
+   * proves tenant and matter access; a bare boolean can be set without a query.
+   */
+  matterAccess: { readonly id: string; readonly organisationId: string } | null;
   purpose: string;
 }
 
@@ -153,11 +155,11 @@ export function assertAiExecutionAllowed(
       "AI is not configured. A provider key is required outside local development."
     );
   }
-  if (!context.matterAccessGranted) {
+  if (!context.matterAccess || !context.matterAccess.id.trim()) {
     throw new AiPolicyError("AI retrieval requires verified matter access");
   }
-  if (!context.matterId) {
-    throw new AiPolicyError("AI retrieval is matter-scoped; a matter is required");
+  if (context.matterAccess.organisationId !== context.organisationId) {
+    throw new AiPolicyError("AI retrieval requires verified matter access");
   }
   if (!context.purpose.trim()) {
     throw new AiPolicyError("Record the purpose of every AI request");

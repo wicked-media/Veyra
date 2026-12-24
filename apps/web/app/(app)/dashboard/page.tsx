@@ -11,8 +11,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, PageHeader, StatCard } from "@veyra/ui";
 import { getDashboard } from "@veyra/core";
 import { getDb } from "@/lib/db";
+import { getFirmClock } from "@/lib/firm-clock";
 import { requireAppSession } from "@/lib/session";
-import { dueLabel, formatLongDate, formatRelative, greeting, humaniseAction } from "@/lib/format";
+import { humaniseAction } from "@/lib/format";
 import { LinkButton } from "@/components/link-button";
 import { MatterStatusBadge, TaskPriorityBadge } from "@/components/status-badge";
 import { TaskCompleteForm } from "@/components/task-complete-form";
@@ -26,6 +27,7 @@ export default async function DashboardPage({
 }) {
   const session = await requireAppSession();
   const data = await getDashboard(await getDb(), session.actor);
+  const clock = await getFirmClock();
   const params = await searchParams;
 
   const firstName = session.actor.name.split(/\s+/)[0] ?? session.actor.name;
@@ -38,8 +40,8 @@ export default async function DashboardPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={formatLongDate()}
-        title={`${greeting()}, ${firstName}`}
+        eyebrow={clock.formatLongDate()}
+        title={`${clock.greeting()}, ${firstName}`}
         description="A live view of the firm's work, deadlines and recent activity."
         actions={
           <>
@@ -110,8 +112,8 @@ export default async function DashboardPage({
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Active matters</CardTitle>
@@ -192,7 +194,7 @@ export default async function DashboardPage({
                       />
                       <p className="text-[12.5px] font-medium text-ink">{humaniseAction(event.action)}</p>
                       <p className="mt-0.5 text-[11px] text-faint">
-                        {event.actorName ?? "System"} · {formatRelative(event.createdAt)}
+                        {event.actorName ?? "System"} · {clock.formatRelative(event.createdAt)}
                         {event.matterId ? (
                           <>
                             {" · "}
@@ -215,7 +217,7 @@ export default async function DashboardPage({
           </Card>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {canReadTasks ? (
             <Card>
               <CardHeader>
@@ -227,7 +229,7 @@ export default async function DashboardPage({
               <CardContent className="space-y-3 pt-2">
                 {data.myTasks.length > 0 ? (
                   data.myTasks.map((task) => {
-                    const due = dueLabel(task.dueOn, data.today);
+                    const due = clock.dueLabel(task.dueOn, data.today);
                     return (
                       <div key={task.id} className="rounded-lg border border-line px-3 py-2.5">
                         <div className="flex items-start justify-between gap-2">

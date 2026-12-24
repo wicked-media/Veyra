@@ -138,6 +138,12 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
 - A compact component kit with semantic CSS variables and dark mode; no remote fonts.
 - Permission-aware navigation is convenience only; the server is authoritative.
 - Unbuilt modules show an explicit stage and guardrails instead of dead controls or fake data.
+- The matter workspace owns its tab permissions and chapter loading in
+  `apps/web/lib/matter-workspace.ts`. The co-located `matter-workspace.tsx` view is the shell for
+  the header, tabs and error banner; each tab renders one chapter module from
+  `apps/web/app/(app)/matters/[id]/chapters/`. The route only resolves the session and renders the
+  shell. Chapter data loads only for the active, permitted tab, and the calendar assignee list
+  depends on calendar permission, not task permission.
 
 ## 9. Failure and security posture
 
