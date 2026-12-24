@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { Check, Minus } from "lucide-react";
 import {
   PERMISSION_GROUPS,
@@ -63,8 +64,8 @@ export default async function RolesPage() {
             </thead>
             <tbody>
               {PERMISSION_GROUPS.map((group) => (
-                <>
-                  <tr key={`group-${group.key}`} className="bg-canvas/60">
+                <Fragment key={group.key}>
+                  <tr className="bg-canvas/60">
                     <td
                       colSpan={ROLES.length + 1}
                       className="sticky left-0 z-10 bg-canvas/90 text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
@@ -96,7 +97,7 @@ export default async function RolesPage() {
                       })}
                     </tr>
                   ))}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>

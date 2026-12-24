@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 .next/
+.next-e2e/
 out/
 dist/
 build/
@@ -13,6 +14,10 @@ next-env.d.ts
 .env.local
 .env.*.local
 .env.production
+
+test-results/
+playwright-report/
+tests/e2e/.auth/
 
 *.log
 .DS_Store

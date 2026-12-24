@@ -45,7 +45,10 @@ const nextConfig: NextConfig = {
         ]
       }
     ];
-  }
+  },
+  // The Playwright suite points this at a separate directory so it can run
+  // beside a developer's dev server without sharing the Next.js dev lock.
+  distDir: process.env.VEYRA_DIST_DIR ?? ".next"
 };
 
 export default nextConfig;

@@ -22,7 +22,7 @@ export function AiChapter({
 }) {
   return (
     <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle>Matter AI threads</CardTitle>
           <Sparkles className="size-4 text-teal-600" aria-hidden />
@@ -57,7 +57,7 @@ export function AiChapter({
         </CardContent>
       </Card>
 
-      <div>
+      <div className="min-w-0">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-ink">Approval queue</h2>
           <span className="text-[11px] text-faint">AI cannot write directly</span>

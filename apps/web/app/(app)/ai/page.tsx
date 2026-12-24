@@ -156,7 +156,7 @@ export default async function AiPage({
         </>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <Card>
               <CardHeader>
                 <CardTitle>Recent threads</CardTitle>
@@ -206,7 +206,7 @@ export default async function AiPage({
             </div>
           </div>
 
-          <Card className="h-fit">
+          <Card className="h-fit min-w-0">
             <CardHeader>
               <CardTitle>Ask a matter question</CardTitle>
               <Sparkles className="size-4 text-teal-600" aria-hidden />

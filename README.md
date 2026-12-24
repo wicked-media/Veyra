@@ -102,6 +102,7 @@ it, production AI is disabled rather than silently mocked.
 pnpm typecheck     # all workspace projects
 pnpm lint          # ESLint, no suppressions for unused code
 pnpm test          # integration and security tests against PGlite
+pnpm test:e2e      # Playwright browser checks (run `pnpm exec playwright install chromium` once)
 pnpm build         # production Next.js build
 pnpm verify        # typecheck + lint + test
 ```
