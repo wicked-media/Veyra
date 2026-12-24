@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { priyaAuthFile } from "./auth-file";
+import { priyaAuthFile, sophieAuthFile } from "./auth-file";
 import {
   collectErrors,
   expectNoOverflow,
@@ -74,6 +74,102 @@ test.describe("matter workspace chapters", () => {
       await expectNoOverflow(page);
     }
 
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("matter access management", () => {
+  test("adds and removes a team member and an ethical wall", async ({ page, browser }, testInfo) => {
+    const errors = collectErrors(page);
+    const matterId = await openMatter(page, LEASE_MATTER_NUMBER, LEASE_MATTER_TITLE);
+    await expect(page.getByRole("heading", { name: "Matter team" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ethical walls" })).toBeVisible();
+
+    const teamList = page.getByRole("list", { name: "Matter team members" });
+    const residualWall = page.getByRole("button", {
+      name: "Remove ethical wall for Sophie Nguyen"
+    });
+    if ((await residualWall.count()) > 0) {
+      await residualWall.click();
+      await expect(residualWall).toHaveCount(0);
+    }
+    const residualMember = page.getByRole("button", {
+      name: "Remove Marcus Webb from the matter team"
+    });
+    if ((await residualMember.count()) > 0) {
+      await residualMember.click();
+      await expect(residualMember).toHaveCount(0);
+    }
+
+    await page
+      .getByLabel("Team member", { exact: true })
+      .selectOption({ label: "Marcus Webb — Accounts" });
+    await page.getByLabel("Matter role").selectOption("member");
+    await page.getByRole("button", { name: "Add to team" }).click();
+    await expect(teamList).toContainText("Marcus Webb");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Team member added." })
+    ).toBeVisible();
+
+    await page
+      .getByLabel("Person to wall")
+      .selectOption({ label: "Sophie Nguyen — Firm administrator" });
+    await page.getByLabel("Reason for wall").fill("Conflict screen — synthetic Playwright wall");
+    await page.getByRole("button", { name: "Apply ethical wall" }).click();
+    const wallList = page.getByRole("list", { name: "Active ethical walls" });
+    await expect(wallList).toContainText("Sophie Nguyen");
+    await expect(wallList).toContainText("Conflict screen — synthetic Playwright wall");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Ethical wall applied." })
+    ).toBeVisible();
+    await expectNoOverflow(page);
+
+    const origin = new URL(page.url()).origin;
+    const sophieContext = await browser.newContext({
+      storageState: sophieAuthFile,
+      baseURL: origin
+    });
+    try {
+      const sophiePage = await sophieContext.newPage();
+      await sophiePage.goto(`/matters/${matterId}?tab=overview`);
+      await expect(
+        sophiePage.getByRole("heading", { name: "That record is not available" })
+      ).toBeVisible();
+      const blockedApi = await sophiePage.request.get(`/api/v1/matters/${matterId}`);
+      expect(blockedApi.status()).toBe(404);
+      await sophiePage.goto("/matters");
+      await expect(
+        sophiePage.getByRole("heading", { level: 1, name: "Matters" })
+      ).toBeVisible();
+      await expect(sophiePage.getByText(LEASE_MATTER_TITLE)).toHaveCount(0);
+    } finally {
+      await sophieContext.close();
+    }
+
+    const tabs = page.getByRole("navigation", { name: "Matter tabs" });
+    await tabs.getByRole("link", { name: "Activity" }).click();
+    await expect(page.getByRole("heading", { name: "Activity timeline" })).toBeVisible();
+    await expect(page.getByText("Matter — Member added").first()).toBeVisible();
+    await expect(page.getByText("Matter — Wall applied").first()).toBeVisible();
+
+    await tabs.getByRole("link", { name: "Overview", exact: true }).click();
+    await page.getByRole("button", { name: "Remove ethical wall for Sophie Nguyen" }).click();
+    await expect(page.getByRole("list", { name: "Active ethical walls" })).toHaveCount(0);
+    await expect(page.getByText("No ethical walls are active on this matter.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Remove Marcus Webb from the matter team" }).click();
+    await expect(teamList).not.toContainText("Marcus Webb");
+    await expect(
+      page.getByRole("button", { name: "Remove Marcus Webb from the matter team" })
+    ).toHaveCount(0);
+
+    await tabs.getByRole("link", { name: "Activity" }).click();
+    await expect(page.getByText("Matter — Wall removed").first()).toBeVisible();
+    await expect(page.getByText("Matter — Member removed").first()).toBeVisible();
+
+    await waitForFonts(page);
+    await expectTheme(page, testInfo.project.use.colorScheme === "dark");
+    await expectNoOverflow(page);
     expect(errors).toEqual([]);
   });
 });
@@ -253,6 +349,23 @@ test.describe("Priya read-only Members view", () => {
     await expect(page.getByLabel(/^Role for /)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Save" })).toHaveCount(0);
 
+    await waitForFonts(page);
+    await expectTheme(page, testInfo.project.use.colorScheme === "dark");
+    await expectNoOverflow(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("hides matter access management controls", async ({ page }, testInfo) => {
+    const errors = collectErrors(page);
+    await openMatter(page, LEASE_MATTER_NUMBER, LEASE_MATTER_TITLE);
+    const teamList = page.getByRole("list", { name: "Matter team members" });
+    await expect(teamList).toContainText("Priya Nair");
+    await expect(page.getByRole("button", { name: "Add to team" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Apply ethical wall" })).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Active ethical walls" })).toHaveCount(0);
+    await expect(
+      page.getByText("Only owners, administrators and principals can view or change ethical walls.")
+    ).toBeVisible();
     await waitForFonts(page);
     await expectTheme(page, testInfo.project.use.colorScheme === "dark");
     await expectNoOverflow(page);

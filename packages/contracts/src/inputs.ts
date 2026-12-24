@@ -7,6 +7,7 @@ import {
   documentCategorySchema,
   isoDateSchema,
   localDateTimeSchema,
+  matterRoleSchema,
   practiceAreaSchema,
   taskPrioritySchema,
   taskStatusSchema,
@@ -119,6 +120,34 @@ export const listMattersQuerySchema = z.object({
   status: z.enum(["open", "on_hold", "closed", "archived", "all"]).default("all"),
   practiceArea: practiceAreaSchema.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50)
+});
+
+export const addMatterMemberSchema = z.object({
+  matterId: uuidSchema,
+  userId: uuidSchema,
+  role: matterRoleSchema.default("member")
+});
+export type AddMatterMemberData = z.output<typeof addMatterMemberSchema>;
+
+export const removeMatterMemberSchema = z.object({
+  matterId: uuidSchema,
+  userId: uuidSchema
+});
+
+export const applyMatterWallSchema = z.object({
+  matterId: uuidSchema,
+  userId: uuidSchema,
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Enter a reason for the ethical wall")
+    .max(500, "Keep the reason under 500 characters")
+});
+export type ApplyMatterWallData = z.output<typeof applyMatterWallSchema>;
+
+export const removeMatterWallSchema = z.object({
+  matterId: uuidSchema,
+  wallId: uuidSchema
 });
 
 /* Documents -------------------------------------------------------------- */

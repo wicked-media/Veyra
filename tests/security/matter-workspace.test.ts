@@ -225,4 +225,23 @@ describe("matter workspace module", () => {
     expect(readOnlyState.tab).toBe("calendar");
     expect(readOnlyState.chapter.eligibleMembers).toEqual([]);
   });
+
+  it("loads access management only on the overview tab for access managers", async () => {
+    const overview = await loadMatterWorkspacePage(handle.db, owner.actor, matterId, "overview");
+    expect(overview.chapter.accessManagement?.firmMembers.map((member) => member.userId)).toEqual(
+      expect.arrayContaining([owner.id, solicitor.id, accounts.id])
+    );
+    expect(overview.chapter.accessManagement?.walls).toEqual([]);
+
+    const documents = await loadMatterWorkspacePage(handle.db, owner.actor, matterId, "documents");
+    expect(documents.chapter.accessManagement).toBeNull();
+
+    const solicitorOverview = await loadMatterWorkspacePage(
+      handle.db,
+      solicitor.actor,
+      matterId,
+      "overview"
+    );
+    expect(solicitorOverview.chapter.accessManagement).toBeNull();
+  });
 });

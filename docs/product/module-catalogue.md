@@ -53,10 +53,11 @@ records for human review, not automatic legal clearance.**
 ### 3. Veyra Matters
 
 Implemented: matter numbering, practice area, type, stage, responsible solicitor, team, parties,
-restricted flag, tasks, audit timeline, status transitions, access-aware lists and dashboard.
+restricted flag, tasks, audit timeline, status transitions, access-aware lists, dashboard and
+audited team and ethical-wall management on the Overview chapter.
 
 Next: matter tabs for documents, correspondence, calendar, time, billing, workflow and AI; matter
-templates; closure checklists; reopening; export; access management UI for teams and walls.
+templates; closure checklists; reopening; export.
 
 ### 4. Veyra Docs
 

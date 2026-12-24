@@ -1,5 +1,6 @@
 import type { Permission } from "@veyra/contracts";
 import {
+  getMatterAccessManagement,
   getMatterCalendar,
   getMatterWorkspace,
   listAiThreads,
@@ -12,6 +13,7 @@ import {
   type CalendarData,
   type DbExecutor,
   type DocumentSummary,
+  type MatterAccessManagement,
   type MatterWorkspace
 } from "@veyra/core";
 
@@ -53,6 +55,7 @@ export interface MatterChapterData {
   aiThreads: AiThreadSummary[];
   aiProposals: AiProposalView[];
   eligibleMembers: { userId: string; name: string }[];
+  accessManagement: MatterAccessManagement | null;
 }
 
 export interface MatterWorkspacePage {
@@ -119,7 +122,8 @@ export async function loadMatterWorkspacePage(
     calendar: null,
     aiThreads: [],
     aiProposals: [],
-    eligibleMembers: []
+    eligibleMembers: [],
+    accessManagement: null
   };
 
   // resolveMatterTab only returns a tab from `tabs`, so the active tab is permitted.
@@ -132,6 +136,8 @@ export async function loadMatterWorkspacePage(
       listAiThreads(db, actor, { matterId: workspace.matter.id, limit: 10 }),
       listPendingAiProposals(db, actor, { matterId: workspace.matter.id, limit: 10 })
     ]);
+  } else if (tab === "overview" && workspace.permissions.canManageAccess) {
+    chapter.accessManagement = await getMatterAccessManagement(db, actor, workspace.matter.id);
   }
 
   const needsMemberPicker =

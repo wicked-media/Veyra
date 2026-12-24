@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import type {
+  MatterRole,
   MatterStatus,
   MatterSummary,
   PracticeArea
@@ -11,6 +12,7 @@ import {
   matterSequences,
   matters,
   matterParties,
+  matterWalls,
   organisations,
   users
 } from "@veyra/database";
@@ -21,7 +23,7 @@ import {
   visibleMatterCondition
 } from "./access";
 import { recordAudit } from "./audit";
-import { conflict, notFound } from "./errors";
+import { conflict, notFound, validation } from "./errors";
 import { yearInTimeZone } from "./time";
 import type { Actor, DbExecutor } from "./types";
 
@@ -293,6 +295,180 @@ export async function updateMatter(
         fields: changedFields,
         ...(patch.status ? { fromStatus: existing.status, toStatus: patch.status } : {})
       }
+    });
+  });
+}
+
+export async function addMatterMember(
+  db: VeyraDb,
+  actor: Actor,
+  matterId: string,
+  input: { userId: string; role: MatterRole }
+): Promise<void> {
+  await requireMatterAccess(db, actor, matterId, "matter:manage_access");
+  const target = await requireActiveMember(db, actor.organisationId, input.userId);
+
+  await db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(matterMembers)
+      .values({
+        organisationId: actor.organisationId,
+        matterId,
+        userId: target.userId,
+        role: input.role
+      })
+      .onConflictDoNothing({ target: [matterMembers.matterId, matterMembers.userId] })
+      .returning({ id: matterMembers.id });
+    if (!inserted[0]) throw conflict("That person is already on the matter team");
+
+    await recordAudit(tx, actor, {
+      action: "matter.member_added",
+      entityType: "matter",
+      entityId: matterId,
+      matterId,
+      metadata: { userId: target.userId, name: target.name, role: input.role }
+    });
+  });
+}
+
+export async function removeMatterMember(
+  db: VeyraDb,
+  actor: Actor,
+  matterId: string,
+  userId: string
+): Promise<void> {
+  const matter = await requireMatterAccess(db, actor, matterId, "matter:manage_access");
+
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ id: matterMembers.id, role: matterMembers.role, name: users.name })
+      .from(matterMembers)
+      .innerJoin(users, eq(users.id, matterMembers.userId))
+      .where(
+        and(
+          eq(matterMembers.matterId, matterId),
+          eq(matterMembers.organisationId, actor.organisationId),
+          eq(matterMembers.userId, userId)
+        )
+      )
+      .limit(1);
+    const target = rows[0];
+    if (!target) throw notFound("Team member not found");
+    if (userId === matter.responsibleUserId) {
+      throw conflict("Reassign the responsible practitioner before removing them from the team");
+    }
+    if (userId === actor.userId) {
+      throw conflict("You cannot remove yourself from the matter team");
+    }
+
+    const deleted = await tx
+      .delete(matterMembers)
+      .where(
+        and(
+          eq(matterMembers.id, target.id),
+          eq(matterMembers.organisationId, actor.organisationId)
+        )
+      )
+      .returning({ id: matterMembers.id });
+    if (!deleted[0]) throw notFound("Team member not found");
+
+    await recordAudit(tx, actor, {
+      action: "matter.member_removed",
+      entityType: "matter",
+      entityId: matterId,
+      matterId,
+      metadata: { userId, name: target.name, role: target.role }
+    });
+  });
+}
+
+export async function applyMatterWall(
+  db: VeyraDb,
+  actor: Actor,
+  matterId: string,
+  input: { userId: string; reason: string }
+): Promise<void> {
+  await requireMatterAccess(db, actor, matterId, "matter:manage_access");
+  const reason = input.reason.trim();
+  if (!reason) throw validation("Enter a reason for the ethical wall");
+  if (reason.length > 500) throw validation("Keep the reason under 500 characters");
+  if (input.userId === actor.userId) {
+    throw conflict("You cannot apply an ethical wall to yourself");
+  }
+  const target = await requireActiveMember(db, actor.organisationId, input.userId);
+
+  await db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(matterWalls)
+      .values({
+        organisationId: actor.organisationId,
+        matterId,
+        userId: target.userId,
+        reason,
+        createdBy: actor.userId
+      })
+      .onConflictDoNothing({ target: [matterWalls.matterId, matterWalls.userId] })
+      .returning({ id: matterWalls.id });
+    const wall = inserted[0];
+    if (!wall) throw conflict("That person already has an ethical wall on this matter");
+
+    await recordAudit(tx, actor, {
+      action: "matter.wall_applied",
+      entityType: "matter",
+      entityId: matterId,
+      matterId,
+      metadata: { wallId: wall.id, userId: target.userId, name: target.name, reason }
+    });
+  });
+}
+
+export async function removeMatterWall(
+  db: VeyraDb,
+  actor: Actor,
+  matterId: string,
+  wallId: string
+): Promise<void> {
+  await requireMatterAccess(db, actor, matterId, "matter:manage_access");
+
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({
+        id: matterWalls.id,
+        userId: matterWalls.userId,
+        reason: matterWalls.reason,
+        name: users.name
+      })
+      .from(matterWalls)
+      .innerJoin(users, eq(users.id, matterWalls.userId))
+      .where(
+        and(
+          eq(matterWalls.id, wallId),
+          eq(matterWalls.matterId, matterId),
+          eq(matterWalls.organisationId, actor.organisationId)
+        )
+      )
+      .limit(1);
+    const wall = rows[0];
+    if (!wall) throw notFound("Ethical wall not found");
+
+    const deleted = await tx
+      .delete(matterWalls)
+      .where(
+        and(
+          eq(matterWalls.id, wall.id),
+          eq(matterWalls.matterId, matterId),
+          eq(matterWalls.organisationId, actor.organisationId)
+        )
+      )
+      .returning({ id: matterWalls.id });
+    if (!deleted[0]) throw notFound("Ethical wall not found");
+
+    await recordAudit(tx, actor, {
+      action: "matter.wall_removed",
+      entityType: "matter",
+      entityId: matterId,
+      matterId,
+      metadata: { wallId: wall.id, userId: wall.userId, name: wall.name, reason: wall.reason }
     });
   });
 }

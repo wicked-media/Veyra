@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test as setup, type Page } from "@playwright/test";
-import { authFile, priyaAuthFile } from "./auth-file";
+import { authFile, priyaAuthFile, sophieAuthFile } from "./auth-file";
 
 const DEMO_PASSWORD = "Veyra!Demo2026";
 
@@ -29,4 +29,8 @@ setup("sign in as the demo owner", async ({ page }) => {
 
 setup("sign in as Priya for read-only checks", async ({ page }) => {
   await signIn(page, "priya@marlowfinch.demo", "Priya", priyaAuthFile);
+});
+
+setup("sign in as Sophie for walled manager checks", async ({ page }) => {
+  await signIn(page, "sophie@marlowfinch.demo", "Sophie", sophieAuthFile);
 });
