@@ -130,6 +130,10 @@ The OpenAPI document is hand-maintained and a test asserts every route listed in
 ## 8. UI
 
 - App Router with server components by default.
+- Next.js 16 with Turbopack for development and production builds. Request interception runs in
+  `apps/web/proxy.ts` on the Node.js runtime; it redirects unauthenticated requests to `/sign-in`
+  and forwards the current pathname as `x-veyra-pathname`. PGlite and `pg` stay external to the
+  server bundle through `serverExternalPackages`.
 - Server actions for form mutations; each action re-resolves the session and calls a domain service.
 - A compact component kit with semantic CSS variables and dark mode; no remote fonts.
 - Permission-aware navigation is convenience only; the server is authoritative.

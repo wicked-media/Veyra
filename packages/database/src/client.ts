@@ -32,19 +32,21 @@ export interface CreateDatabaseOptions {
 }
 
 export function findRepositoryRoot(start = process.cwd()): string {
-  let current = path.resolve(start);
+  // Resolved at runtime from the filesystem, not bundled. The ignore comment
+  // stops Turbopack from tracing the whole repository into the build output.
+  let current = path.resolve(/*turbopackIgnore: true*/ start);
   for (let depth = 0; depth < 8; depth += 1) {
     if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) return current;
     const parent = path.dirname(current);
     if (parent === current) break;
     current = parent;
   }
-  return path.resolve(start);
+  return path.resolve(/*turbopackIgnore: true*/ start);
 }
 
 /**
  * Resolved at runtime rather than bundled: migration SQL is read by the
- * migrator from disk and must not be turned into a webpack asset. Production
+ * migrator from disk and must not be turned into a bundler asset. Production
  * artifacts must include `packages/database/migrations` next to the repository
  * marker, or provide the folder via the same layout as the source deploy.
  */
